@@ -1,4 +1,4 @@
-// 跟心率接收那个工程一样的仓库配置：阿里云镜像优先，官方兜底
+// 仓库配置：阿里云镜像优先，官方兜底
 pluginManagement {
     repositories {
         maven("https://maven.aliyun.com/repository/gradle-plugin")
