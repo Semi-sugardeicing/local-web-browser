@@ -1,0 +1,335 @@
+<!doctype html>
+<!-- 组内列表：从首页点分组卡片进来（带 ?g=组名）。顶部 ‹ 回首页，搜索只筛这一组，底部只有一个「添加文件」。
+     条目右侧 ⋯（或长按）打开这一条的操作：放到桌面 / 移动到分组 / 置顶 / 隐藏这一条。 -->
+<html lang="zh-CN" data-theme="dark">
+<head>
+<script data-lwb-theme-boot>
+/* _LWB_THEME_BOOT v2 主题：URL 参数优先（设计台隔离 iframe 存储不共享时的保险），其次 localStorage */
+(function () {
+  function param(k){try{return new URLSearchParams(location.search).get(k);}catch(e){return null;}}
+  var t = param('t');
+  if (t && ['light','dark','auto'].indexOf(t) >= 0) {
+    try { localStorage.setItem('lwb.theme', t); } catch (e) {}
+  } else {
+    t = 'dark';
+    try { t = localStorage.getItem('lwb.theme') || 'dark'; } catch (e) {}
+    if (['light','dark','auto'].indexOf(t) < 0) t = 'dark';
+  }
+  var sys = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
+  var eff = t === 'auto' ? ((sys && sys.matches) ? 'light' : 'dark') : t;
+  document.documentElement.dataset.theme = eff;
+  window.__lwbTheme = t;
+
+  /* 给本地 .html 跳转补主题参数，去掉旧 t 避免累加 */
+  function withTheme(u){
+    if(!/\.html(\?|#|$)/.test(u)) return u;
+    var hash='', q='';
+    var hi=u.indexOf('#'); if(hi>=0){hash=u.slice(hi);u=u.slice(0,hi);}
+    var qi=u.indexOf('?'); if(qi>=0){q=u.slice(qi+1);u=u.slice(0,qi);}
+    var parts=q.split('&').filter(function(p){return p && p.split('=')[0]!=='t';});
+    parts.push('t='+encodeURIComponent(window.__lwbTheme||t));
+    return u+'?'+parts.join('&')+hash;
+  }
+  window.__lwbWithTheme = withTheme;
+  /* 捕获阶段，早于各页自己的 data-go 点击处理器 */
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a');
+    if(!a) return;
+    ['href','data-go'].forEach(function(attr){
+      var v=a.getAttribute(attr);
+      if(v && /\.html(\?|#|$)/.test(v)) a.setAttribute(attr, withTheme(v));
+    });
+  }, true);
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工作资料 · 分组</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="screen">
+
+  <div class="safe"></div>
+
+  <div class="ghead">
+    <a class="back" id="back" href="home.html" aria-label="回首页">‹</a>
+    <div class="gt" id="gt">工作资料</div>
+    <button class="mini-link" id="gsort" type="button">排序</button>
+    <div class="gc" id="count">8 个</div>
+  </div>
+
+  <div class="searchwrap">
+    <div class="searchbox">
+      <span class="mag" aria-hidden="true"></span>
+      <input id="q" type="text" placeholder="在这一组里搜" autocomplete="off" aria-label="在组内搜索">
+      <button class="clear" id="clear" type="button" aria-label="清空搜索">×</button>
+    </div>
+  </div>
+
+  <div class="glist" id="list"></div>
+
+  <div class="actionbar">
+    <a class="btn" id="addbtn" href="add.html">＋ 添加文件</a>
+  </div>
+
+</div>
+
+<a class="backdrop" id="gbd" href="#" hidden></a>
+<div class="sheet" id="gsortsheet" role="dialog" aria-modal="true" aria-label="排序" hidden>
+  <div class="grab"></div>
+  <h2>排序</h2>
+  <p class="sub">只改这一组的顺序，不动文件</p>
+  <div class="sheet-list">
+    <div class="grow sortopt active" data-sort="custom" tabindex="0" role="button"><div class="grow-main"><div class="row-t">自定义</div><div class="row-d">按你排的顺序，置顶的在前</div></div><span class="tick">✓</span></div>
+    <div class="grow sortopt" data-sort="name" tabindex="0" role="button"><div class="grow-main"><div class="row-t">名称</div><div class="row-d">按文件名的字面顺序</div></div><span class="tick">✓</span></div>
+    <div class="grow sortopt" data-sort="recent" tabindex="0" role="button"><div class="grow-main"><div class="row-t">最近</div><div class="row-d">最近打开过的在前</div></div><span class="tick">✓</span></div>
+  </div>
+  <button class="btn ghost cancel" id="gsclose" type="button">取消</button>
+</div>
+
+<a class="backdrop" id="ibd" href="#" hidden></a>
+<div class="sheet" id="isheet" role="dialog" aria-modal="true" aria-label="这一条的操作" hidden>
+  <div class="grab"></div>
+  <h2 id="ititle">这一条</h2>
+  <p class="sub" id="isub"></p>
+  <div class="sheet-list" id="iacts">
+    <div class="grow act" data-act="desk" tabindex="0" role="button"><div class="grow-main"><div class="row-t">放到桌面</div><div class="row-d">在手机桌面放一个图标，点它直接打开这一页</div></div></div>
+    <div class="grow act" data-act="move" tabindex="0" role="button"><div class="grow-main"><div class="row-t">移动到分组</div><div class="row-d" id="moved">换一个分组放</div></div></div>
+    <div class="grow act" data-act="pin" tabindex="0" role="button"><div class="grow-main"><div class="row-t" id="pint">置顶</div><div class="row-d">排在前面，最先看到</div></div></div>
+    <div class="grow act" data-act="hide" tabindex="0" role="button"><div class="grow-main"><div class="row-t">隐藏这一条</div><div class="row-d">只在本 App 里藏起来，不动文件</div></div></div>
+  </div>
+  <button class="btn ghost cancel" id="iclose" type="button">取消</button>
+</div>
+
+<a class="backdrop" id="mbd" href="#" hidden></a>
+<div class="sheet" id="msheet" role="dialog" aria-modal="true" aria-label="移动到分组" hidden>
+  <div class="grab"></div>
+  <h2>移动到分组</h2>
+  <p class="sub" id="msub">选一个分组</p>
+  <div class="sheet-list" id="mlist"></div>
+  <button class="btn ghost cancel" id="mclose" type="button">取消</button>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ── 这一组的数据（原型自带，接真机时由 App 注入） ───────────── */
+var GROUPS={
+  '工作资料':[
+    {file:'项目周报.html',name:'项目周报',meta:'42 KB · 今天',recent:120,pin:1},
+    {file:'接口文档',name:'接口文档',meta:'index.html · 6 个页面 · 96 KB',recent:110,pin:1,site:1},
+    {file:'季度复盘.html',name:'季度复盘',meta:'18 KB · 11 月 28 日',recent:100},
+    {file:'接口对照表.html',name:'接口对照表',meta:'26 KB · 12 月 5 日',recent:90},
+    {file:'会议纪要-11月.html',name:'会议纪要-11月',meta:'14 KB · 11 月 18 日',recent:70},
+    {file:'需求清单.html',name:'需求清单',meta:'9 KB · 11 月 20 日',recent:60},
+    {file:'上线检查表.html',name:'上线检查表',meta:'7 KB · 11 月 12 日',recent:50},
+    {file:'旧周报归档.html',name:'旧周报归档',meta:'55 KB · 10 月 30 日',recent:40}
+  ],
+  '学习':[
+    {file:'CSS 教程笔记.html',name:'CSS 教程笔记',meta:'31 KB · 今天',recent:118},
+    {file:'JS 异步笔记.html',name:'JS 异步笔记',meta:'22 KB · 12 月 4 日',recent:96},
+    {file:'HTTP 缓存.html',name:'HTTP 缓存',meta:'15 KB · 11 月 26 日',recent:74},
+    {file:'Flex 布局速查.html',name:'Flex 布局速查',meta:'8 KB · 11 月 15 日',recent:52},
+    {file:'正则速查.html',name:'正则速查',meta:'6 KB · 11 月 3 日',recent:35},
+    {file:'WebView 限制.md',name:'WebView 限制',meta:'4 KB · 10 月 21 日',recent:20}
+  ],
+  '我导入的':[
+    {file:'前端速查.html',name:'前端速查',meta:'64 KB · 今天',recent:119},
+    {file:'前端速查2.html',name:'前端速查2',meta:'28 KB · 12 月 2 日',recent:88},
+    {file:'前端速查3.html',name:'前端速查3',meta:'12 KB · 11 月 22 日',recent:45}
+  ],
+  '未分组':[
+    {file:'旧笔记.html',name:'旧笔记',meta:'11 KB · 11 月 9 日',recent:30},
+    {file:'随手记.html',name:'随手记',meta:'3 KB · 10 月 12 日',recent:18}
+  ],
+  '示例':[
+    {file:'builtin/guide/index.html',name:'使用说明',meta:'index.html · 1 个页面',recent:15,site:1},
+    {file:'builtin/rules-import/index.html',name:'导入守则',meta:'index.html · 1 个页面',recent:14,site:1},
+    {file:'builtin/rules-use/index.html',name:'使用守则',meta:'index.html · 1 个页面',recent:13,site:1},
+    {file:'builtin/faq/index.html',name:'常见问题',meta:'index.html · 1 个页面',recent:12,site:1},
+    {file:'builtin/troubleshoot/index.html',name:'排错清单',meta:'index.html · 1 个页面',recent:11,site:1},
+    {file:'builtin/net-demo/index.html',name:'联网示例',meta:'index.html · 1 个页面',recent:10,site:1}
+  ]
+};
+
+(function(){
+  var gname=(new URLSearchParams(location.search).get('g')||'工作资料').trim();
+  if(!GROUPS[gname])gname='工作资料';
+
+  var list=document.getElementById('list');
+  var count=document.getElementById('count');
+  var empty=document.createElement('p');
+  empty.className='gempty';empty.id='empty';empty.textContent='这一组里没有。换个词，或者回首页搜全部。';
+  empty.hidden=true;list.appendChild(empty);
+
+  document.getElementById('gt').textContent=gname;
+  document.title=gname+' · 分组';
+  document.getElementById('addbtn').setAttribute('href','add.html?g='+encodeURIComponent(gname));
+
+  /* 隐藏过的条目记住（设置页读同一份） */
+  function loadHidden(){try{var v=JSON.parse(localStorage.getItem('lwb.hidden')||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}}
+  function saveHidden(a){try{localStorage.setItem('lwb.hidden',JSON.stringify(a));}catch(e){}}
+  function hideFile(f){var h=loadHidden();if(h.indexOf(f)<0){h.push(f);saveHidden(h);}}
+
+  var items=GROUPS[gname].slice().filter(function(it){return loadHidden().indexOf(it.file)<0;});
+  var mode='custom';
+
+  function toast(t){
+    var el=document.getElementById('toast');el.textContent=t;el.style.opacity='1';el.style.transform='translate(-50%,0)';
+    clearTimeout(el._t);el._t=setTimeout(function(){el.style.opacity='0';el.style.transform='translate(-50%,14px)';},1800);
+  }
+
+  function row(it){
+    var d=document.createElement('div');
+    d.className='item';d.tabIndex=0;d.setAttribute('role','button');
+    d.setAttribute('data-file',it.file);d.setAttribute('data-name',it.name);
+    d.setAttribute('data-recent',it.recent);d.setAttribute('data-text',(it.name+' '+it.file).toLowerCase());
+    if(it.pin)d.setAttribute('data-pinned','1');
+    if(it.desk)d.setAttribute('data-desk','1');
+    var html='';
+    if(it.site)html+='<span class="bar" aria-hidden="true"></span>';
+    html+='<span class="ico">'+(it.site?'▤':'▧')+'</span>';
+    html+='<span class="main"><span class="name">'+it.file+'</span><span class="meta">'+it.meta+'</span></span>';
+    html+='<span class="pinmark'+(it.pin?' on':'')+'" title="已置顶"></span>';
+    html+='<span class="deskmark" title="已放到桌面">'+(it.desk?'⤴':'')+'</span>';
+    html+='<button class="more" type="button" aria-label="'+it.name+' 的操作">⋯</button>';
+    d.innerHTML=html;
+    function openRow(){
+      location.href='reader.html?f='+encodeURIComponent(it.file)+'&g='+encodeURIComponent(gname)+'&n='+encodeURIComponent(it.name);
+    }
+    d.addEventListener('click',function(e){
+      if(e.target.closest('.more'))return;
+      openRow();
+    });
+    d.addEventListener('keydown',function(e){
+      if(e.target.closest('.more'))return;
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();openRow();}
+    });
+    d.querySelector('.more').addEventListener('click',function(e){e.stopPropagation();openItem(it,d);});
+    var lp;
+    d.addEventListener('pointerdown',function(){lp=setTimeout(function(){openItem(it,d);},600);});
+    ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+      d.addEventListener(ev,function(){clearTimeout(lp);});
+    });
+    d.addEventListener('contextmenu',function(e){e.preventDefault();openItem(it,d);});
+    return d;
+  }
+
+  function draw(){
+    [].slice.call(list.querySelectorAll('.item')).forEach(function(n){n.remove();});
+    var arr=items.slice();
+    var pin=arr.filter(function(i){return i.pin;});
+    var rest=arr.filter(function(i){return !i.pin;});
+    if(mode==='name')rest.sort(function(a,b){return (a.name||'').localeCompare(b.name||'','zh');});
+    if(mode==='recent')rest.sort(function(a,b){return (b.recent||0)-(a.recent||0);});
+    pin.concat(rest).forEach(function(it){list.insertBefore(row(it),empty);});
+    filter();
+  }
+  function filter(){
+    var v=document.getElementById('q').value.trim().toLowerCase();
+    var n=0;
+    [].slice.call(list.querySelectorAll('.item')).forEach(function(it){
+      var hit=!v||(it.getAttribute('data-text')||'').indexOf(v)>-1;
+      it.classList.toggle('hide',!hit);if(hit)n++;
+    });
+    count.textContent=n+' 个';
+    empty.hidden=n>0;
+    document.getElementById('clear').hidden=!document.getElementById('q').value;
+  }
+
+  var q=document.getElementById('q');
+  q.addEventListener('input',filter);
+  document.getElementById('clear').addEventListener('click',function(){q.value='';q.focus();filter();});
+
+  /* 排序 */
+  var sheet=document.getElementById('gsortsheet'),bd=document.getElementById('gbd');
+  function closeSheet(){sheet.hidden=true;bd.hidden=true;}
+  document.getElementById('gsort').addEventListener('click',function(){sheet.hidden=false;bd.hidden=false;});
+  [].forEach.call(sheet.querySelectorAll('.sortopt'),function(o){
+    function pick(){
+      mode=o.getAttribute('data-sort');
+      [].forEach.call(sheet.querySelectorAll('.sortopt'),function(x){x.classList.toggle('active',x===o);});
+      draw();closeSheet();
+    }
+    o.addEventListener('click',pick);
+    o.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick();}});
+  });
+  bd.addEventListener('click',function(e){e.preventDefault();closeSheet();});
+  document.getElementById('gsclose').addEventListener('click',closeSheet);
+
+  /* 这一条的操作 */
+  var is=document.getElementById('isheet'),ibd=document.getElementById('ibd');
+  var cur=null,curEl=null;
+  function closeItem(){is.hidden=true;ibd.hidden=true;}
+  function openItem(it,el){
+    cur=it;curEl=el;
+    document.getElementById('ititle').textContent=it.name;
+    document.getElementById('isub').textContent=it.file+' · '+it.meta;
+    document.getElementById('pint').textContent=it.pin?'取消置顶':'置顶';
+    document.getElementById('moved').textContent='现在在「'+gname+'」';
+    is.hidden=false;ibd.hidden=false;
+  }
+  document.getElementById('iclose').addEventListener('click',closeItem);
+  ibd.addEventListener('click',function(e){e.preventDefault();closeItem();});
+
+  [].forEach.call(document.getElementById('iacts').querySelectorAll('.act'),function(a){
+    function run(){
+      var act=a.getAttribute('data-act');
+      if(!cur)return;
+      if(act==='desk'){
+        cur.desk=!cur.desk;toast(cur.desk?'已放到桌面（点桌面图标直接进这一页）':'已从桌面移除');
+      }else if(act==='pin'){
+        cur.pin=!cur.pin;toast(cur.pin?'已置顶':'已取消置顶');
+      }else if(act==='hide'){
+        hideFile(cur.file);
+        items=items.filter(function(x){return x.file!==cur.file;});
+        toast('已隐藏，可在「设置 → 恢复隐藏的页面」里放回来');
+      }else if(act==='move'){
+        closeItem();openMove();return;
+      }
+      draw();closeItem();
+    }
+    a.addEventListener('click',run);
+    a.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();run();}});
+  });
+
+  /* 移动到分组 */
+  var ms=document.getElementById('msheet'),mbd=document.getElementById('mbd');
+  function closeMove(){ms.hidden=true;mbd.hidden=true;}
+  function openMove(){
+    var box=document.getElementById('mlist');box.innerHTML='';
+    Object.keys(GROUPS).forEach(function(g){
+      if(g===gname)return;
+      var d=document.createElement('div');
+      d.className='grow move-opt';d.tabIndex=0;d.setAttribute('role','button');
+      d.innerHTML='<div class="grow-main"><div class="row-t">'+g+'</div><div class="row-d">'+GROUPS[g].length+' 个</div></div>'
+        +'<span class="chev">›</span>';
+      function go(){
+        items=items.filter(function(x){return x.file!==cur.file;});
+        toast('已移到「'+g+'」');draw();closeMove();
+      }
+      d.addEventListener('click',go);
+      d.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+      box.appendChild(d);
+    });
+    document.getElementById('msub').textContent='现在在「'+gname+'」，选一个目标分组';
+    ms.hidden=false;mbd.hidden=false;
+  }
+  document.getElementById('mclose').addEventListener('click',closeMove);
+  mbd.addEventListener('click',function(e){e.preventDefault();closeMove();});
+
+  document.getElementById('back').setAttribute('href','home.html?g='+encodeURIComponent(gname));
+  draw();
+})();
+</script>
+<script>
+document.addEventListener('click',function(e){
+  var a=e.target.closest('[data-go]');
+  if(a){e.preventDefault();location.href=a.getAttribute('data-go');}
+});
+</script>
+</body>
+</html>

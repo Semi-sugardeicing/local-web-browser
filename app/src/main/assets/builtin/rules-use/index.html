@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用守则</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg:#0F1013; --card:#191B1F; --chip:#23262B;
+    --ink:#EDEEF0; --muted:#9AA1AC; --faint:#6E7480;
+    --line:#2A2D33; --accent:#FF6A3D;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      color-scheme: light;
+      --bg:#F1F2F4; --card:#FFFFFF; --chip:#EDEEF1;
+      --ink:#17181C; --muted:#5C6270; --faint:#878D99;
+      --line:#DFDFE2; --accent:#B33A12;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; padding: 26px 20px 44px;
+    background: var(--bg); color: var(--ink);
+    font-size: 16px; line-height: 1.65; letter-spacing: .005em;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  }
+  main { max-width: 34em; margin: 0 auto; }
+  .eyebrow { margin: 0 0 10px; font-size: 15px; color: var(--faint); letter-spacing: .04em; }
+  h1 { margin: 0 0 12px; font-size: 26px; line-height: 1.28; letter-spacing: -.012em; }
+  .lead { margin: 0 0 10px; color: var(--muted); }
+  h2 { margin: 32px 0 12px; font-size: 17px; line-height: 1.4; }
+  h2 .n { color: var(--accent); margin-right: 8px; font-variant-numeric: tabular-nums; font-size: 15px; }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 14px; padding-left: 20px; }
+  li { margin: 0 0 7px; padding-left: 2px; }
+  li::marker { color: var(--faint); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 4px; margin: 12px 0 16px; }
+  .card > :last-child { margin-bottom: 12px; }
+  .card ul, .card ol { margin-bottom: 12px; }
+  .k { font-weight: 650; }
+  code { background: var(--chip); border-radius: 6px; padding: 1px 6px; font-size: 15px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; }
+  a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .foot { margin: 38px 0 0; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 20px; font-size: 15px; }
+  .foot a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
+  @media (max-width: 400px) {
+    body { padding: 22px 16px 40px; }
+    h1 { font-size: 23px; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="eyebrow">内置说明 · 02</p>
+<h1>使用守则</h1>
+<p class="lead">首页是两列分组卡片，点卡片进组看条目；搜索、长按、放到桌面这些动作在组内做。把这几件事说清楚，剩下的都是网页自己的事。</p>
+
+<h2><span class="n">1</span>首页这一列</h2>
+<p>首页是分组卡片，两列。顺序固定：</p>
+<ul>
+  <li><span class="k">示例</span>　永远第一，6 篇内置说明，只读，卡片带「只读」标记；不改名、不隐藏。</li>
+  <li><span class="k">我导入的</span>　你导进来的站点和文件默认落在这里，可以改名，也能隐藏这一组。</li>
+  <li><span class="k">自定义分组</span>　自己新建的，按你排的顺序。</li>
+  <li><span class="k">未分组</span>　没分组的条目；空的时候整组不显示，排在最后。</li>
+</ul>
+<p>置顶的组排在「示例」后面、其它组前面；「示例」不参与排序。</p>
+<p>每张卡片：组名、条数、最近打开的那一条；右下角「⋯」是这一组的操作，长按卡片也行。卡片默认不显示图标，想要的话在「⋯」里「选个图标」，从预设里挑一个，也能「去掉图标」。点卡片进组；组里顶部「‹」回首页，搜索只筛这一组，底部是「＋ 添加文件」——从这一组里加的文件，默认就落在这组。条目小字：站点写首页文件名（没有就写「没有首页」），后面跟页面数、大小；单个文件写「大小 · 时间」。条目行尾 📌 是置顶，⤴ 是已放到桌面。</p>
+<p>示例组里是 6 篇内置说明：《使用说明》《导入守则》《使用守则》《常见问题》《排错清单》《联网示例》。它们装在安装包里，不占你的空间，也不能移除（第 3 节），只能在 App 里藏起来。</p>
+<p>标题下面那行小字是总数：「N 个页面 · M 个分组，全在本机」。有隐藏条目时，后面补一句「另有 K 条已隐藏」；什么都没导的时候，它会提示你点下面的按钮加一个。</p>
+
+<h2><span class="n">2</span>点开、左滑隐藏</h2>
+<ul>
+  <li>点一行就是打开。站点从它的首页文件进；单个文件直接打开那一页。</li>
+  <li>站点那行写着「没有首页」时，点开会提示「这个站点里没有页面文件」。不是导入失败，是那堆文件里确实没有 <code>.html</code>。</li>
+  <li>左滑移除默认是关的。要开：设置 → 连点「版本」7 次 → 设置里多出「开发者」一节 → 打开「允许左滑隐藏」。</li>
+  <li>左滑之后先弹确认：「会从首页拿掉，之后能在设置里找回来」。点「隐藏」才动手，点「取消」那一行会弹回原位。</li>
+  <li>内置页去不掉，但能藏：长按那一行 →「隐藏这一条」，它就从首页消失，文件不动。</li>
+  </ul>
+
+<h2><span class="n">3</span>内置页为什么不能移除</h2>
+<p>不是 bug。这几篇来自安装包里的 <code>assets</code>，不在你的私有目录里。代码遇到 <code>asset:</code> 开头的行会直接拦下来，不会去动安装包里的文件。</p>
+<p>它们跟着 App 走：卸载重装还在，恢复出厂也还在，不会因为你清空列表而消失。反过来说，你也别指望能换掉它们——想换成自己的说明页，就当一个普通站点导进来。</p>
+<p>不能移除不代表藏不了：长按这一行 →「隐藏这一条」，首页就不再显示它，文件不动；设置 → 网页 →「恢复隐藏的页面」能一条条找回来。</p>
+
+<h2><span class="n">4</span>阅读页</h2>
+<div class="card">
+  <p><span class="k">左上 ‹</span>　返回上一页。已经在第一页时，退出阅读页回列表。</p>
+  <p><span class="k">中间标题</span>　显示你点的那一行的名字，不是网页自己的标题。</p>
+  <p><span class="k">右上 ⟳</span>　重新载入当前页。页面白着、样式没出来，先按它一下。</p>
+  <p><span class="k">右上 ⋯</span>　更多：放到桌面、重新载入。放到桌面见第 7 节。</p>
+  <p><span class="k">系统返回键／返回手势</span>　站内还能后退就后退一页，退到头了再退出阅读页。</p>
+  <p><span class="k">顶部状态条</span>　这一页没允许联网时显示「此页未允许联网 · 点一下允许」。点一下才放行这一页；状态条不挤占网页内容，网页照常显示。</p>
+  <p><span class="k">打开失败</span>　会显示一张错误页，写着原因和错误码，常见的是「文件没找到」和「内核进程被系统回收」。</p>
+</div>
+<p>网页里的链接分三种，行为不一样：站内相对链接正常跳；<code>http://</code>、<code>https://</code> 外链在没允许联网时会失败，允许之后也只是尝试打开，能不能成看目标站点；带 <code>target="_blank"</code> 的新窗口没有做处理，点了不会有任何反应。</p>
+
+<h2><span class="n">5</span>设置里都有什么</h2>
+<p><span class="k">外观</span></p>
+<ul>
+  <li>主题：自动 / 亮色 / 暗色，默认暗色。改完立刻生效，只影响 App 自己的界面。</li>
+  <li>字号（试验中，要先开开发者）：标准 / 大 / 更大。注意它<span class="k">只放大 App 自己的界面，不改网页里的字</span>——网页字号是网页自己定的，App 不去动它。</li>
+</ul>
+<p><span class="k">网页</span></p>
+<ul>
+  <li>允许双指缩放网页：默认关。开了以后网页能用两指放大，App 的界面不受影响，退出重进都还在。</li>
+  <li>为什么默认关：很多网页没写缩放规则，双指一碰整页跑偏、按钮点不准。默认锁死是为了「一打开就能看」。</li>
+  <li>允许网页联网：总开关，默认关。开了之后还要在阅读页顶部逐页允许；关着时任何页面都发不出请求。</li>
+  <li>恢复隐藏的页面：副标题写已隐藏几条。点开一条条恢复，也可以全部恢复；恢复只是让它重新出现在首页。</li>
+</ul>
+<p><span class="k">关于</span>　版本号、当前系统。版本号那一行还能连点，见下一节。</p>
+<p>还有一件不在设置里的事：这几个内置页面跟系统的深色／浅色走，不跟设置里那个主题开关走。App 里选了亮色、系统是深色时，网页仍然是深色。</p>
+
+<h2><span class="n">6</span>首页分组</h2>
+<p>分组只改首页卡片怎么排，不动文件。底部「分组」按钮打开「管理分组」：新建、重命名、解散、看每组里有什么。长按一条 →「移动到分组…」把它挪到别处；首页卡片「⋯」→「隐藏这一组」（长按卡片也一样）只藏条目，不动文件；只在本 App 里藏起来，不会动你手机上的文件。</p>
+<p>排序入口在顶栏：首页标题右侧、齿轮左边；组里也在顶栏。三档一样：自定义、按名称、按最近打开。置顶在卡片「⋯」→「置顶这一组」，再点一次取消；置顶的组卡片右上角有一个 📌，排在「示例」后面。组内同理，置顶的条目行尾有 📌。「示例」永远第一，不参与排序。</p>
+<p>搜索边打边搜，不用回车。首页搜索框一起出「分组」和「条目」两段，分组在前；点分组就进组。组里顶部那个搜索框只筛这一组。</p>
+<p>组里空了会提示，不会只剩一张空白页；组内底部有「＋ 添加文件」，从这一组里加的文件默认就进这一组。「示例」固定排在第一位，带 📚，卡片用淡描边区分，还有「只读」标记；它的「⋯」里只有「选个图标」，没有隐藏。「未分组」是兜底：把自定义组里的条目移走，它就空了，条目回到「未分组」。空分组在首页不占位置。</p>
+
+<h2><span class="n">7</span>放到桌面</h2>
+<p>两个入口：阅读页顶栏「⋯」→ 放到桌面，或者首页点进分组、长按条目 → 放到桌面。</p>
+<p>弹层里可以改名字（最多 20 个字）、挑一个预设字符（📝 🗒️ 📌 🖊️ 📓 之类），也可以「选一张图片」用自己的图；选错了点「清除图片，改回字符」。背景色也能选。点「放到桌面」后系统会问一次「要添加吗？」，同意后桌面多一个图标。</p>
+<p>图标点开直接进这一页，不是首页。同一页重复放会更新原来那个，不会叠一堆。少数定制桌面不支持直接放，会提示「这个桌面不支持直接放，可以加到桌面上的浏览器里打开」——这是不支持，不是失败。</p>
+<p>已经放到桌面的条目，行尾有一个很小的 ⤴；置顶是 📌，两回事，别混。卸了 App，桌面上的快捷方式会跟着消失。</p>
+
+<h2><span class="n">8</span>联网：默认关，逐页放行</h2>
+<p>默认和以前一样：不联网。要联网得同时过两层：</p>
+<ul>
+  <li><span class="k">总开关</span>　设置 → 网页 → 「允许网页联网」。默认关；关着的时候，哪个页面都发不出请求。</li>
+  <li><span class="k">按页允许</span>　阅读页顶部那条细状态条。写着「此页未允许联网 · 点一下允许」时，点一下才放行这一页；换一页要重新允许。</li>
+</ul>
+<p>为什么默认关：导进来的网页大多是从别处搬来的，不该因为打开一次就替它向外面发请求。默认关是这个 App 的底线。</p>
+<p>两层都开了，页面才能 <code>fetch</code> 真实的 https 来源，或者用 <code>window.LocalNet.fetchJson(url, '回调名')</code> 让 App 代取一次 JSON。App 仍然不上传本地文件、不建账号、不做统计；联网只发生在你允许的页面里。</p>
+<p>取不到数据时按顺序看三处：状态条是不是还写着「此页未允许联网」→ 设置里的总开关开没开 → 手机本身有没有网。三处都正常还失败，多半是对方接口挂了。</p>
+
+<h2><span class="n">9</span>自检：什么时候该用</h2>
+<p>环境自检一共 8 项：资源可读、WebView 内核、私有目录读写、日志持久化、配置持久化、站点索引、存储访问授权、本地请求拦截。PASS 是通过，FAIL 会在下面直接写出原因，SKIP 表示这一项这次不适用。</p>
+<p>什么时候看它：App 一打开就不对劲、导入总是失败、列表莫名其妙空了、日志写不进去。日常不用管。</p>
+<p>怎么进：设置 → 关于 → 连点「版本」7 次（点到第 4 次开始会提示还差几次）→ 设置里出现「开发者」→ 开发者选项 → 环境自检。进去会自动跑一遍，页面底部有「重新检测」。</p>
+<p>SKIP 不是错。比如你还没授权过任何目录，「存储访问授权」就是 SKIP。</p>
+
+<h2><span class="n">10</span>日志在哪</h2>
+<ul>
+  <li>位置：App 私有目录里的 <code>app.log</code>，每写一行立刻落盘，进程被杀也不丢最后一行。</li>
+  <li>容量：涨到 512 KB 就把旧的一半切掉，只留最近的，所以不用担心它吃掉空间。</li>
+  <li>导出：设置 → 开发者选项 → 导出日志，存到 <code>手机存储/Download/LocalHttp/</code>，文件名带时间。安卓 14 上走系统媒体库，不需要存储权限。</li>
+  <li>清空：同一页的「清空日志」，只清日志，不动导入的文件。</li>
+  <li>里面有什么：启动、每次导入、每个网页请求（<code>REQ</code>）、没找到的文件（<code>MISS</code>）、打不开的页面（<code>ERR</code> 加错误码）、网页自己的 console 输出、崩溃栈（<code>CRASH</code>）。</li>
+</ul>
+<p>排错的时候先看 <code>MISS</code> 和 <code>ERR</code> 这两类行，它们基本直接指着出问题的那个文件。</p>
+
+<div class="foot">
+  <a href="../guide/index.html">← 返回使用说明</a>
+  <a href="../rules-import/index.html">上一篇：导入守则</a>
+  <a href="../faq/index.html">下一篇：常见问题 →</a>
+</div>
+
+</main>
+</body>
+</html>

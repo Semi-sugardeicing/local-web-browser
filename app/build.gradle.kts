@@ -24,8 +24,8 @@ android {
         applicationId = "com.sugardeicing.localserver"
         minSdk = 34
         targetSdk = 35
-        versionCode = 11
-        versionName = "1.1.1"
+        versionCode = 1
+        versionName = "1.0"
     }
 
     signingConfigs {

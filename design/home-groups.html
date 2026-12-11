@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<script data-lwb-theme-boot>
+/* _LWB_THEME_BOOT v2 主题：URL 参数优先（设计台隔离 iframe 存储不共享时的保险），其次 localStorage */
+(function () {
+  function param(k){try{return new URLSearchParams(location.search).get(k);}catch(e){return null;}}
+  var t = param('t');
+  if (t && ['light','dark','auto'].indexOf(t) >= 0) {
+    try { localStorage.setItem('lwb.theme', t); } catch (e) {}
+  } else {
+    t = 'dark';
+    try { t = localStorage.getItem('lwb.theme') || 'dark'; } catch (e) {}
+    if (['light','dark','auto'].indexOf(t) < 0) t = 'dark';
+  }
+  var sys = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
+  var eff = t === 'auto' ? ((sys && sys.matches) ? 'light' : 'dark') : t;
+  document.documentElement.dataset.theme = eff;
+  window.__lwbTheme = t;
+
+  /* 给本地 .html 跳转补主题参数，去掉旧 t 避免累加 */
+  function withTheme(u){
+    if(!/\.html(\?|#|$)/.test(u)) return u;
+    var hash='', q='';
+    var hi=u.indexOf('#'); if(hi>=0){hash=u.slice(hi);u=u.slice(0,hi);}
+    var qi=u.indexOf('?'); if(qi>=0){q=u.slice(qi+1);u=u.slice(0,qi);}
+    var parts=q.split('&').filter(function(p){return p && p.split('=')[0]!=='t';});
+    parts.push('t='+encodeURIComponent(window.__lwbTheme||t));
+    return u+'?'+parts.join('&')+hash;
+  }
+  window.__lwbWithTheme = withTheme;
+  /* 捕获阶段，早于各页自己的 data-go 点击处理器 */
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a');
+    if(!a) return;
+    ['href','data-go'].forEach(function(attr){
+      var v=a.getAttribute(attr);
+      if(v && /\.html(\?|#|$)/.test(v)) a.setAttribute(attr, withTheme(v));
+    });
+  }, true);
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>管理分组 · 本地网页浏览器</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="screen clip">
+
+  <div class="safe"></div>
+
+  <div class="topbar">
+    <div class="t">本地网页浏览器</div>
+    <a class="gear" href="settings.html" aria-label="设置"><i></i></a>
+  </div>
+
+  <div class="hero">
+    <h1>你的网页</h1>
+    <p>6 篇内置说明、1 个站点、3 个文件，全在本机。</p>
+  </div>
+
+  <div class="content">
+    <div class="list">
+      <div class="grouphead gh">
+        <span class="gh-name"><b>我导入的</b><span class="count">3 个</span></span>
+        <button class="gh-more" type="button" aria-label="我导入的：分组操作">⋯</button>
+      </div>
+
+      <a class="item" href="reader.html">
+        <span class="bar"></span>
+        <span class="ico">▤</span>
+        <span class="main">
+          <span class="name">前端速查</span>
+          <span class="meta">index.html · 8 个页面 · 46 KB</span>
+        </span>
+        <span class="chev">›</span>
+      </a>
+
+      <a class="item" href="reader.html">
+        <span class="ico">▧</span>
+        <span class="main">
+          <span class="name">配色规范.html</span>
+          <span class="meta">18 KB · 11 月 3 日</span>
+        </span>
+        <span class="chev">›</span>
+      </a>
+    </div>
+  </div>
+
+  <a class="backdrop" href="home.html" aria-label="关闭"></a>
+
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="管理分组">
+    <div class="grab"></div>
+    <h2>管理分组</h2>
+    <p class="sub">分组只改首页怎么排，不动文件。</p>
+
+    <div class="sheet-list">
+      <div class="grow">
+        <div class="grow-main">
+          <div class="row-t">我导入的</div>
+          <div class="row-d">3 个</div>
+        </div>
+        <button class="linkbtn" type="button">重命名</button>
+      </div>
+
+      <div class="grow">
+        <div class="grow-main">
+          <div class="row-t">工作资料</div>
+          <div class="row-d">0 个 · 空分组不在首页显示</div>
+        </div>
+        <button class="linkbtn" type="button">重命名</button>
+        <button class="linkbtn" type="button">隐藏</button>
+      </div>
+
+      <div class="grow">
+        <div class="grow-main">
+          <div class="row-t">示例</div>
+          <div class="row-d">6 个 · 内置说明</div>
+        </div>
+        <span class="tag">只读</span>
+      </div>
+    </div>
+
+    <div class="newgroup">
+      <input class="textinput" type="text" placeholder="新分组名字，比如「工作资料」" aria-label="新分组名字">
+      <button class="btn" type="button">新建分组</button>
+    </div>
+
+    <button class="btn ghost cancel" type="button">取消</button>
+  </div>
+
+</div>
+</body>
+</html>

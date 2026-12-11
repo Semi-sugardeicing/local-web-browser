@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="app">
+<title>图文教程排版 · 三方向</title>
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#F1F2F4;--card:#fff;--chip:#EDEEF1;
+    --ink:#17181C;--muted:#5C6270;--faint:#878D99;--line:#DFDFE2;
+    --accent:#F0562A;--accent-ink:#A63412;--on-accent:#fff;
+    --font:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:56px 16px 48px;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6}
+  .wrap{max-width:760px;margin:0 auto}
+  h1{font-size:24px;margin:0 0 6px}
+  .intro{color:var(--muted);margin:0 0 28px;font-size:14px}
+  .proposal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:0 0 32px}
+  .proposal h2{font-size:17px;margin:0 0 4px}
+  .proposal h2 .tagline{font-size:13px;color:var(--accent-ink);font-weight:600;margin-left:8px}
+  .proposal .desc{margin:0 0 18px;color:var(--muted);font-size:13px}
+  .demo{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
+
+  /* 共用：截图外框 */
+  .shot{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .shot img{display:block;width:100%;height:auto}
+
+  /* ---- A：图左文右 + 图内SVG引线出右边框 ---- */
+  .A .step{display:flex;align-items:stretch;gap:12px}
+  .A .shot{flex:0 0 54%;margin:0;position:relative}
+  .A .lead{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .A .lead path{stroke:var(--muted);stroke-width:1.5;vector-effect:non-scaling-stroke;fill:none}
+  .A .lead circle{fill:var(--accent);stroke:var(--bg);stroke-width:2.5;paint-order:stroke}
+  .A .note{flex:1;position:relative}
+  .A .note .body{position:absolute;left:0;right:0;top:var(--by);transform:translateY(-0.6em);padding-left:20px;font-size:14px}
+  .A .note .body::before{content:"";position:absolute;left:0;top:0.6em;width:14px;border-top:1.5px solid var(--muted)}
+  .A .no{color:var(--accent-ink);font-weight:700;margin-right:4px}
+
+  /* ---- B：整行SVG多框折线 ---- */
+  .B .step{position:relative;padding:0 0 0 32px}
+  .B .shot{width:54%;margin:0}
+  .B .rail{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  .B .rail path{stroke:var(--muted);stroke-width:1.4;fill:none;vector-effect:non-scaling-stroke}
+  .B .rail circle{fill:var(--accent);stroke:var(--bg);stroke-width:2.5;paint-order:stroke}
+  .B .note{position:absolute;left:58%;right:0;top:0;height:100%}
+  .B .note .body{position:absolute;left:0;right:0;top:var(--by);transform:translateY(-0.6em);font-size:14px}
+  .B .no{color:var(--accent-ink);font-weight:700;margin-right:4px}
+
+  /* ---- C：CSS短角标 + 序号 ---- */
+  .C .step{display:flex;gap:12px}
+  .C .shot{flex:0 0 54%;margin:0}
+  .C .pin{position:absolute;left:var(--bx);top:var(--by);transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:var(--accent-ink);color:#fff;font-size:12px;font-weight:800;line-height:20px;text-align:center;box-shadow:0 0 0 2px var(--card)}
+  .C .pin::after{content:"";position:absolute;left:100%;top:50%;width:14px;border-top:1.5px solid var(--muted)}
+  .C .note{flex:1;font-size:14px}
+  .C .note .body{margin:0 0 12px}
+  .C .no{color:var(--accent-ink);font-weight:700;margin-right:4px}
+
+  .caption{font-size:12px;color:var(--muted);margin:10px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>图文教程排版 · 三个方向</h1>
+  <p class="intro">这是给你挑方向的静态样张。真实页面里图片是裁掉状态栏的真机截图，这里用色块示意。三张都按 600px 手机宽度画，窄屏会折叠成图上文下。</p>
+
+  <!-- A -->
+  <section class="proposal A">
+    <h2>方向 A <span class="tagline">图左文右 · 图内引线出右边框（推荐）</span></h2>
+    <p class="desc">图片缩到约 54% 放左，说明在右侧跟框的纵向位置对齐；引线从框里的圆点出发，横穿图片到右边框，右边接一段短横线指到文字。多框时每个框各画一条、文字按各自高度对齐。缩放零误差，亮暗只靠变量。</p>
+    <div class="demo">
+      <div class="step">
+        <figure class="shot" style="width:200px;height:300px;background:#F1F2F4">
+          <svg class="lead" viewBox="0 0 200 300" preserveAspectRatio="none">
+            <path d="M100 80 L200 80"/><circle cx="100" cy="80" r="6"/>
+            <path d="M70 190 L200 190"/><circle cx="70" cy="190" r="6"/>
+          </svg>
+        </figure>
+        <div class="note">
+          <div class="body" style="--by:26%"><span class="no">①</span>搜索框：搜分组名、页面名，找东西最快。</div>
+          <div class="body" style="--by:63%"><span class="no">②</span>分组卡片：点开就进这一组。</div>
+        </div>
+      </div>
+    </div>
+    <p class="caption">窄屏（≤480px）：flex-direction:column，图放宽到 88%，引线换成向下指；说明移到图下，序号承担关联。</p>
+  </section>
+
+  <!-- B -->
+  <section class="proposal B">
+    <h2>方向 B <span class="tagline">整行 SVG 折线 · 多框接线图</span></h2>
+    <p class="desc">一个 SVG 盖住整个步骤，折线从框中心出发，横穿图片后在栏间折一下，指到右侧对应说明的圆点。视觉最像「接线图」，能挂多条说明，但线和布局耦合：列宽或文字换行一变就得重算。</p>
+    <div class="demo">
+      <div class="step" style="height:240px">
+        <svg class="rail" viewBox="0 0 400 240" preserveAspectRatio="none">
+          <path d="M100 70 L230 70 L250 70"/><circle cx="100" cy="70" r="6"/>
+          <path d="M80 160 L230 160 L250 160"/><circle cx="80" cy="160" r="6"/>
+        </svg>
+        <figure class="shot" style="width:54%;height:100%;background:#F1F2F4"></figure>
+        <div class="note">
+          <div class="body" style="--by:29%"><span class="no">①</span>搜索框：搜分组名、页面名。</div>
+          <div class="body" style="--by:67%"><span class="no">②</span>分组卡片：点开就进这一组。</div>
+        </div>
+      </div>
+    </div>
+    <p class="caption">窄屏：折线失去意义，改成每条说明下方一个向下短指针。</p>
+  </section>
+
+  <!-- C -->
+  <section class="proposal C">
+    <h2>方向 C <span class="tagline">纯 CSS 短角标 + 序号</span></h2>
+    <p class="desc">不用 SVG。图片上放百分比定位的圆形序号，右侧接一小段横线 tick，文字侧用同样序号关联。DOM 最轻、改色最方便，但 CSS 画不了跨栏精确长线，靠序号和邻近关系「轻标注」，指引感最弱。</p>
+    <div class="demo">
+      <div class="step">
+        <figure class="shot" style="width:200px;height:300px;background:#F1F2F4;margin:0">
+          <span class="pin" style="--bx:50%;--by:27%">1</span>
+          <span class="pin" style="--bx:35%;--by:63%">2</span>
+        </figure>
+        <div class="note">
+          <div class="body"><span class="no">①</span>搜索框：搜分组名、页面名，找东西最快。</div>
+          <div class="body"><span class="no">②</span>分组卡片：点开就进这一组。</div>
+        </div>
+      </div>
+    </div>
+    <p class="caption">窄屏：折叠成图上文下，tick 旋转 90° 向下指。</p>
+  </section>
+
+  <p class="intro">我的建议：用方向 A——引线端点由框百分比直接算出，图片怎么缩放都指得准，也正好是「图片缩小、字在旁边、横线指过去」的样子。</p>
+</div>
+</body>
+</html>

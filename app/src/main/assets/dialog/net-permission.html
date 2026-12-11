@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>请求联网权限</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;width:100%;overflow:hidden}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+
+  /* 与 design/tokens.css 同一套变量；亮/暗由 App 主题注入 data-theme */
+  :root{
+    --card2:#23262B; --ink:#EDEEF0; --title:#F2F3F5; --muted:#9AA1AC;
+    --line:#2A2D33; --accent:#FF6A3D; --accent-soft:#FF6A3D1F;
+    --scrim:rgba(4,5,7,.66); --allow-ink:#1A120E; --r-md:9px;
+  }
+  [data-theme="light"]{
+    --card2:#EDEEF1; --ink:#17181C; --title:#111216; --muted:#5C6270;
+    --line:#DFDFE2; --accent:#F0562A; --accent-soft:#F0562A14;
+    --scrim:rgba(20,22,28,.42); --allow-ink:#FFFFFF;
+  }
+
+  .scrim{position:fixed;inset:0;background:var(--scrim)}
+  .layer{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px}
+  .dialog{
+    width:100%;max-width:330px;background:var(--card2);
+    border:1px solid var(--line);border-radius:18px;padding:24px 22px 18px;
+    box-shadow:0 24px 64px rgba(0,0,0,.5);
+  }
+  .ico{
+    width:48px;height:48px;border-radius:14px;background:var(--accent-soft);
+    display:flex;align-items:center;justify-content:center;margin-bottom:18px;
+  }
+  .ico svg{width:26px;height:26px;stroke:var(--accent)}
+  .dialog h1{font-size:20px;font-weight:600;color:var(--title);letter-spacing:-.01em;margin-bottom:12px}
+  .dialog p{font-size:14px;line-height:1.7;color:var(--muted);margin-bottom:20px}
+  .dialog p b{color:var(--ink);font-weight:600}
+  .actions{display:flex;gap:10px}
+  .btn{
+    flex:1;min-height:46px;border-radius:var(--r-md);
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;font-weight:600;cursor:pointer;border:1px solid transparent;
+    -webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .btn:active{opacity:.82}
+  .btn--deny{background:transparent;border-color:var(--line);color:var(--ink)}
+  .btn--allow{background:var(--accent);color:var(--allow-ink)}
+  .hint{font-size:13px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="scrim" id="scrim"></div>
+<div class="layer">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+    <div class="ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M3 12h18"/>
+        <path d="M12 3c2.5 2.5 3.8 5.6 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.6-3.8-9S9.5 5.5 12 3z"/>
+      </svg>
+    </div>
+    <h1 id="dlg-title">请求联网权限</h1>
+    <p id="dlg-body"></p>
+    <div class="actions">
+      <div class="btn btn--deny" id="btn-deny">拒绝</div>
+      <div class="btn btn--allow" id="btn-allow">同意联网</div>
+    </div>
+    <div class="hint">拒绝也不影响其他页面 · 可随时在设置里更改</div>
+  </div>
+</div>
+<script>
+  // Java 注入：setupDialog(theme, titleJson, bodyJson)
+  window.setupDialog = function(theme, title, body){
+    document.documentElement.setAttribute('data-theme', theme);
+    document.getElementById('dlg-title').textContent = title;
+    document.getElementById('dlg-body').innerHTML = body;
+  };
+  document.getElementById('btn-deny').addEventListener('click', function(){ window.NetDlg.deny(); });
+  document.getElementById('btn-allow').addEventListener('click', function(){ window.NetDlg.allow(); });
+  document.getElementById('scrim').addEventListener('click', function(){ window.NetDlg.deny(); });
+</script>
+</body>
+</html>

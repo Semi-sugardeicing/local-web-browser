@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<script data-lwb-theme-boot>
+/* _LWB_THEME_BOOT v2 主题：URL 参数优先（设计台隔离 iframe 存储不共享时的保险），其次 localStorage */
+(function () {
+  function param(k){try{return new URLSearchParams(location.search).get(k);}catch(e){return null;}}
+  var t = param('t');
+  if (t && ['light','dark','auto'].indexOf(t) >= 0) {
+    try { localStorage.setItem('lwb.theme', t); } catch (e) {}
+  } else {
+    t = 'dark';
+    try { t = localStorage.getItem('lwb.theme') || 'dark'; } catch (e) {}
+    if (['light','dark','auto'].indexOf(t) < 0) t = 'dark';
+  }
+  var sys = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
+  var eff = t === 'auto' ? ((sys && sys.matches) ? 'light' : 'dark') : t;
+  document.documentElement.dataset.theme = eff;
+  window.__lwbTheme = t;
+
+  /* 给本地 .html 跳转补主题参数，去掉旧 t 避免累加 */
+  function withTheme(u){
+    if(!/\.html(\?|#|$)/.test(u)) return u;
+    var hash='', q='';
+    var hi=u.indexOf('#'); if(hi>=0){hash=u.slice(hi);u=u.slice(0,hi);}
+    var qi=u.indexOf('?'); if(qi>=0){q=u.slice(qi+1);u=u.slice(0,qi);}
+    var parts=q.split('&').filter(function(p){return p && p.split('=')[0]!=='t';});
+    parts.push('t='+encodeURIComponent(window.__lwbTheme||t));
+    return u+'?'+parts.join('&')+hash;
+  }
+  window.__lwbWithTheme = withTheme;
+  /* 捕获阶段，早于各页自己的 data-go 点击处理器 */
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a');
+    if(!a) return;
+    ['href','data-go'].forEach(function(attr){
+      var v=a.getAttribute(attr);
+      if(v && /\.html(\?|#|$)/.test(v)) a.setAttribute(attr, withTheme(v));
+    });
+  }, true);
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>添加文件 · 本地网页浏览器</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  /* 三个来源改成按钮：点开对应输入区，选中的一条描边高亮 */
+  button.opt{width:100%;border:0;background:transparent;font-family:inherit;text-align:left;cursor:pointer}
+  .opt.on{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+  .src-panel{padding:2px 20px 6px}
+  .src-panel[hidden]{display:none}
+  .src-panel .btn{width:auto;height:44px;padding:0 16px;font-size:14px}
+  .src-panel .textinput{width:100%}
+  .src-label{display:block;margin:0 0 6px;font-size:12.5px;color:var(--muted)}
+  .src-hint{margin:6px 0 0;font-size:12px;line-height:1.6;color:var(--muted)}
+  .src-picked{margin:8px 16px 0;font-size:12.5px;line-height:1.6;color:var(--ink);word-break:break-all}
+  .sheet .addgo{width:calc(100% - 32px);margin:8px 16px 0}
+  .btn[disabled]{opacity:.42;cursor:not-allowed}
+  .btn[disabled]:active{transform:none;opacity:.42}
+</style>
+</head>
+<body>
+<div class="screen clip">
+
+  <!-- 背景是首页，压暗；点不到 -->
+  <div class="safe"></div>
+  <div class="topbar">
+    <div class="t">本地网页浏览器</div>
+    <span class="gear"><i></i></span>
+  </div>
+  <div class="hero">
+    <h1>你的网页</h1>
+    <p>4 个条目，全在本机。</p>
+  </div>
+  <div class="content">
+    <div class="list">
+      <div class="grouphead"><b>分组</b><span class="count">4 个</span></div>
+      <div class="item">
+        <span class="bar"></span><span class="ico">▤</span>
+        <span class="main"><span class="name">使用说明</span><span class="meta">index.html · 1 个页面 · 内置</span></span>
+        <span class="chev">›</span>
+      </div>
+      <div class="item">
+        <span class="bar"></span><span class="ico">▤</span>
+        <span class="main"><span class="name">示例站</span><span class="meta">index.html · 3 个页面 · 内置</span></span>
+        <span class="chev">›</span>
+      </div>
+      <div class="item">
+        <span class="bar"></span><span class="ico">▤</span>
+        <span class="main"><span class="name">产品手册</span><span class="meta">index.html · 18 个页面 · 2.4 MB</span></span>
+        <span class="chev">›</span>
+      </div>
+      <div class="item">
+        <span class="bar"></span><span class="ico">▤</span>
+        <span class="main"><span class="name">会议纪要 2026-11</span><span class="meta">index.html · 6 个页面 · 361 KB</span></span>
+        <span class="chev">›</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="backdrop" id="backdrop" role="button" tabindex="0" aria-label="关闭"></div>
+
+  <div class="sheet" id="add-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t">
+    <div class="grab"></div>
+    <h2 id="sheet-t">添加文件</h2>
+    <p class="sub">导入的东西会复制进 App，原文件删了也不影响。</p>
+
+    <button class="opt" type="button" data-src="folder" aria-expanded="false" aria-controls="src-folder">
+      <span class="ico">▤</span>
+      <span class="main">
+        <span class="t">选择文件夹</span>
+        <span class="d">连子文件夹一起导进来，最稳</span>
+      </span>
+      <span class="chev">›</span>
+    </button>
+    <div class="src-panel" id="src-folder" hidden>
+      <button class="btn ghost" type="button" id="pick-folder">选一个文件夹…</button>
+      <input type="file" id="folder-input" webkitdirectory hidden>
+    </div>
+
+    <button class="opt" type="button" data-src="file" aria-expanded="false" aria-controls="src-file">
+      <span class="ico">▧</span>
+      <span class="main">
+        <span class="t">选择一个文件</span>
+        <span class="d">单个 .html，图片和样式得自己带全</span>
+      </span>
+      <span class="chev">›</span>
+    </button>
+    <div class="src-panel" id="src-file" hidden>
+      <button class="btn ghost" type="button" id="pick-file">选择文件</button>
+      <input type="file" id="file-input" accept=".html,.htm,text/html" multiple hidden>
+    </div>
+
+    <button class="opt" type="button" data-src="addr" aria-expanded="false" aria-controls="src-addr">
+      <span class="ico">⌘</span>
+      <span class="main">
+        <span class="t">粘贴一个地址</span>
+        <span class="d">content:// 或 file:///storage/…</span>
+      </span>
+      <span class="chev">›</span>
+    </button>
+    <div class="src-panel" id="src-addr" hidden>
+      <label class="src-label" for="addr-input">比如 content:// 或 /sdcard/…</label>
+      <input class="textinput" id="addr-input" type="text" placeholder="比如 content:// 或 /sdcard/…">
+      <p class="src-hint">导入前会先确认能不能读</p>
+    </div>
+
+    <p class="src-picked" id="src-picked" hidden></p>
+
+    <button class="btn addgo" type="button" id="addgo" disabled>＋ 添加到这里</button>
+    <button class="btn ghost cancel" type="button" id="add-cancel">取消</button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+</div>
+<script>
+(function(){
+  var sheet=document.getElementById('add-sheet');
+  var backdrop=document.getElementById('backdrop');
+  var toastEl=document.getElementById('toast');
+  var picked=document.getElementById('src-picked');
+  var addgo=document.getElementById('addgo');
+  var opts=Array.prototype.slice.call(document.querySelectorAll('.opt[data-src]'));
+  var panels={
+    folder:document.getElementById('src-folder'),
+    file:document.getElementById('src-file'),
+    addr:document.getElementById('src-addr')
+  };
+  var folderInput=document.getElementById('folder-input');
+  var fileInput=document.getElementById('file-input');
+  var addrInput=document.getElementById('addr-input');
+  var current=null;
+  var state={folder:'',file:'',addr:''};
+
+  function toast(t){
+    toastEl.textContent=t;
+    toastEl.style.opacity='1';
+    toastEl.style.transform='translate(-50%,0)';
+    clearTimeout(toastEl._t);
+    toastEl._t=setTimeout(function(){
+      toastEl.style.opacity='0';
+      toastEl.style.transform='translate(-50%,14px)';
+    },1800);
+  }
+
+  function renderPicked(){
+    var val=current?state[current]:'';
+    if(current==='addr' && val && !validAddr(val)){
+      picked.hidden=false;
+      picked.textContent='地址格式不对：要用 content://、file:/// 或 /sdcard/ 开头的路径';
+      addgo.disabled=true;
+      return;
+    }
+    picked.hidden=!val;
+    picked.textContent=val?('已选：'+val):'';
+    addgo.disabled=!val;
+  }
+
+  function select(src){
+    current=src;
+    opts.forEach(function(o){
+      var on=o.getAttribute('data-src')===src;
+      o.classList.toggle('on',on);
+      o.setAttribute('aria-expanded',on?'true':'false');
+    });
+    Object.keys(panels).forEach(function(k){
+      panels[k].hidden=(k!==src);
+    });
+    renderPicked();
+  }
+
+  function closeSheet(){
+    sheet.hidden=true;
+    sheet.style.display='none';
+    if(backdrop){backdrop.hidden=true;backdrop.style.display='none';}
+  }
+
+  opts.forEach(function(o){
+    o.addEventListener('click',function(){select(o.getAttribute('data-src'));});
+  });
+  select('folder');   // 默认落在最常用的一条：整文件夹导入
+
+  document.getElementById('pick-folder').addEventListener('click',function(){
+    folderInput.click();
+  });
+  document.getElementById('pick-file').addEventListener('click',function(){
+    fileInput.click();
+  });
+
+  folderInput.addEventListener('change',function(){
+    var f=folderInput.files&&folderInput.files[0];
+    if(!f)return;
+    var fs=folderInput.files||[];
+    var names=[];
+    for(var i=0;i<fs.length;i++) names.push(fs[i].webkitRelativePath||fs[i].name);
+    state.folder=names.length>1
+      ? (names.slice(0,3).join('、')+' 等 '+names.length+' 个文件') : names[0];
+    renderPicked();
+  });
+
+  fileInput.addEventListener('change',function(){
+    var names=[];
+    for(var i=0;i<fileInput.files.length;i++) names.push(fileInput.files[i].name);
+    if(!names.length)return;
+    state.file=names.join('、');
+    renderPicked();
+  });
+
+  function validAddr(v){
+    if(!v) return false;
+    return /^(content:\/\/|file:\/\/\/|https?:\/\/|\/sdcard\/|\/storage\/)/i.test(v);
+  }
+  addrInput.addEventListener('input',function(){
+    var v=addrInput.value.trim();
+    state.addr=v;
+    if(v && !validAddr(v)){
+      picked.hidden=false;
+      picked.textContent='地址格式不对：要用 content://、file:/// 或 /sdcard/ 开头的路径';
+      addgo.disabled=true;
+      return;
+    }
+    renderPicked();
+  });
+
+  addgo.addEventListener('click',function(){
+    if(addgo.disabled)return;
+    var label=state[current];
+    try {
+      var added=JSON.parse(localStorage.getItem('lwb.added')||'[]');
+      added.unshift({name:label,src:current,at:Date.now(),g:fromGroup});
+      localStorage.setItem('lwb.added',JSON.stringify(added.slice(0,20)));
+    } catch(e){}
+    toast('已添加，返回首页可见');
+    setTimeout(function(){var back='home.html'+(fromGroup?('?g='+encodeURIComponent(fromGroup)):'');location.href=window.__lwbWithTheme?window.__lwbWithTheme(back):back;}, 700);
+  });
+
+  document.getElementById('add-cancel').addEventListener('click',function(){
+    closeSheet();
+    toast('已取消');
+  });
+
+  function closeFromBackdrop(e){
+    if(e){e.preventDefault();}
+    closeSheet();
+    toast('已取消');
+  }
+  /* data-lwb-add-group 读取来源分组，导入后带上 g 回填 */
+  var fromGroup='';
+  try { fromGroup=(new URLSearchParams(location.search).get('g')||'').trim(); } catch(e) {}
+  if(fromGroup){
+    var sub=document.querySelector('.sheet .sub');
+    if(sub) sub.textContent='导入的东西会放进「'+fromGroup+'」，原文件删了也不影响。';
+  }
+
+  /* data-lwb-add-esc Esc 关闭弹层 */
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){closeSheet();toast('已取消');}
+  });
+  backdrop.addEventListener('click',closeFromBackdrop);
+  backdrop.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '||e.key==='Spacebar'){
+      closeFromBackdrop(e);
+    }
+  });
+})();
+</script>
+</body>
+</html>

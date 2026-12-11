@@ -1,4 +1,4 @@
-﻿.gradle/
+.gradle/
 build/
 local.properties
 *.iml
@@ -8,3 +8,6 @@ local.properties
 *.aab
 *.jks
 *.keystore
+
+# 1.0 安装包随仓库发布，其余构建产物忽略
+!releases/*.apk

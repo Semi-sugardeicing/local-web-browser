@@ -1,0 +1,47 @@
+/* 本地网页浏览器 · 设计变量
+   数值全部取自 app/src/main/res/values/{colors,themes}.xml 和 Ui.java，
+   设计稿与真实 App 用同一套，不做「设计稿比代码好看」那套。 */
+
+:root{
+  --bg:#0F1013;
+  --card:#191B1F;
+  --card2:#23262B;
+  --ink:#EDEEF0;
+  --title:#F2F3F5;
+  --muted:#9AA1AC;
+  --faint:#6E7480;
+  --line:#2A2D33;
+  --accent:#FF6A3D;
+  --accent-ink:#FF6A3D;
+  --accent-soft:#FF6A3D1F;
+  --btn-bg:#EDEEF0;
+  --btn-ink:#141519;
+  --seg-active:#2E3138;
+  --danger:#F07178;
+
+  --r-lg:14px;
+  --r-md:9px;
+  --r-pill:999px;
+
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+
+/* 跟着系统走浅色时用这一套（values-night 之外的那份颜色） */
+[data-theme="light"]{
+  --bg:#F1F2F4;
+  --card:#FFFFFF;
+  --card2:#EDEEF1;
+  --ink:#17181C;
+  --title:#111216;
+  --muted:#5C6270;
+  --faint:#878D99;
+  --line:#DFDFE2;
+  --accent:#F0562A;
+  --accent-ink:#B33A12;
+  --accent-soft:#F0562A14;
+  --btn-bg:#17181C;
+  --btn-ink:#F6F7F8;
+  --seg-active:#E8E9EC;
+  --danger:#B3263B;
+}

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<script data-lwb-theme-boot>
+/* _LWB_THEME_BOOT v2 主题：URL 参数优先（设计台隔离 iframe 存储不共享时的保险），其次 localStorage */
+(function () {
+  function param(k){try{return new URLSearchParams(location.search).get(k);}catch(e){return null;}}
+  var t = param('t');
+  if (t && ['light','dark','auto'].indexOf(t) >= 0) {
+    try { localStorage.setItem('lwb.theme', t); } catch (e) {}
+  } else {
+    t = 'dark';
+    try { t = localStorage.getItem('lwb.theme') || 'dark'; } catch (e) {}
+    if (['light','dark','auto'].indexOf(t) < 0) t = 'dark';
+  }
+  var sys = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
+  var eff = t === 'auto' ? ((sys && sys.matches) ? 'light' : 'dark') : t;
+  document.documentElement.dataset.theme = eff;
+  window.__lwbTheme = t;
+
+  /* 给本地 .html 跳转补主题参数，去掉旧 t 避免累加 */
+  function withTheme(u){
+    if(!/\.html(\?|#|$)/.test(u)) return u;
+    var hash='', q='';
+    var hi=u.indexOf('#'); if(hi>=0){hash=u.slice(hi);u=u.slice(0,hi);}
+    var qi=u.indexOf('?'); if(qi>=0){q=u.slice(qi+1);u=u.slice(0,qi);}
+    var parts=q.split('&').filter(function(p){return p && p.split('=')[0]!=='t';});
+    parts.push('t='+encodeURIComponent(window.__lwbTheme||t));
+    return u+'?'+parts.join('&')+hash;
+  }
+  window.__lwbWithTheme = withTheme;
+  /* 捕获阶段，早于各页自己的 data-go 点击处理器 */
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a');
+    if(!a) return;
+    ['href','data-go'].forEach(function(attr){
+      var v=a.getAttribute(attr);
+      if(v && /\.html(\?|#|$)/.test(v)) a.setAttribute(attr, withTheme(v));
+    });
+  }, true);
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>条目操作 · 本地网页浏览器</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="screen clip">
+
+  <div class="safe"></div>
+
+  <div class="topbar">
+    <div class="t">本地网页浏览器</div>
+    <a class="gear" href="settings.html" aria-label="设置"><i></i></a>
+  </div>
+
+  <div class="hero">
+    <h1>你的网页</h1>
+    <p>6 篇内置说明、1 个站点、3 个文件，全在本机。</p>
+  </div>
+
+  <div class="content">
+    <div class="list">
+      <div class="grouphead gh">
+        <span class="gh-name"><b>我导入的</b><span class="count">3 个</span></span>
+        <button class="gh-more" type="button" aria-label="我导入的：分组操作">⋯</button>
+      </div>
+
+      <a class="item" href="reader.html">
+        <span class="bar"></span>
+        <span class="ico">▤</span>
+        <span class="main">
+          <span class="name">前端速查</span>
+          <span class="meta">index.html · 8 个页面 · 46 KB</span>
+        </span>
+        <span class="chev">›</span>
+      </a>
+
+      <div class="grouphead gh">
+        <span class="gh-name"><b>示例</b><span class="count">6 个</span></span>
+        <button class="gh-more" type="button" aria-label="示例：分组操作">⋯</button>
+      </div>
+
+      <a class="item" href="reader.html">
+        <span class="bar"></span>
+        <span class="ico">▤</span>
+        <span class="main">
+          <span class="name">使用说明</span>
+          <span class="meta">index.html · 内置 · 必读</span>
+        </span>
+        <span class="chev">›</span>
+      </a>
+    </div>
+  </div>
+
+  <a class="backdrop" href="home.html" aria-label="关闭"></a>
+
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="使用说明的操作">
+    <div class="grab"></div>
+    <h2>使用说明</h2>
+    <p class="sub">示例 · 内置说明</p>
+
+    <a class="opt" href="reader-pin.html">
+      <span class="ico">⤴</span>
+      <span class="main">
+        <span class="t">放到桌面</span>
+        <span class="d">在系统桌面放一个图标，点开直接进这一页</span>
+      </span>
+    </a>
+
+    <button class="opt" type="button">
+      <span class="ico">⇄</span>
+      <span class="main">
+        <span class="t">移动到分组…</span>
+        <span class="d">现在在「示例」</span>
+      </span>
+    </button>
+
+    <button class="opt" type="button">
+      <span class="ico">◌</span>
+      <span class="main">
+        <span class="t">隐藏这一条</span>
+        <span class="d">只从首页藏起来，文件不动，设置里能恢复</span>
+      </span>
+    </button>
+
+    <p class="pin-note">内置页不能删，但可以隐藏。</p>
+
+    <button class="btn ghost cancel" type="button">取消</button>
+  </div>
+
+</div>
+</body>
+</html>

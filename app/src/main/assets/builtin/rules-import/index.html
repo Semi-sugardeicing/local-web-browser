@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>导入守则</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg:#0F1013; --card:#191B1F; --chip:#23262B;
+    --ink:#EDEEF0; --muted:#9AA1AC; --faint:#6E7480;
+    --line:#2A2D33; --accent:#FF6A3D;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      color-scheme: light;
+      --bg:#F1F2F4; --card:#FFFFFF; --chip:#EDEEF1;
+      --ink:#17181C; --muted:#5C6270; --faint:#878D99;
+      --line:#DFDFE2; --accent:#B33A12;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; padding: 26px 20px 44px;
+    background: var(--bg); color: var(--ink);
+    font-size: 16px; line-height: 1.65; letter-spacing: .005em;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  }
+  main { max-width: 34em; margin: 0 auto; }
+  .eyebrow { margin: 0 0 10px; font-size: 15px; color: var(--faint); letter-spacing: .04em; }
+  h1 { margin: 0 0 12px; font-size: 26px; line-height: 1.28; letter-spacing: -.012em; }
+  .lead { margin: 0 0 10px; color: var(--muted); }
+  h2 { margin: 32px 0 12px; font-size: 17px; line-height: 1.4; }
+  h2 .n { color: var(--accent); margin-right: 8px; font-variant-numeric: tabular-nums; font-size: 15px; }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 14px; padding-left: 20px; }
+  li { margin: 0 0 7px; padding-left: 2px; }
+  li::marker { color: var(--faint); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 4px; margin: 12px 0 16px; }
+  .card > :last-child { margin-bottom: 12px; }
+  .card ul, .card ol { margin-bottom: 12px; }
+  .k { font-weight: 650; }
+  code { background: var(--chip); border-radius: 6px; padding: 1px 6px; font-size: 15px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; }
+  a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .bad { color: var(--ink); font-weight: 650; }
+  .foot { margin: 38px 0 0; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 20px; font-size: 15px; }
+  .foot a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
+  @media (max-width: 400px) {
+    body { padding: 22px 16px 40px; }
+    h1 { font-size: 23px; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="eyebrow">内置说明 · 01</p>
+<h1>导入守则</h1>
+<p class="lead">这一篇教你把手里那套网页导进来。前提很简单：它本来就是标准 HTML，你照原来的写法准备就行。</p>
+
+<h2><span class="n">1</span>先讲标准：不用为这个 App 改任何东西</h2>
+<p>这里打开的是标准 HTML5 页面。样式表、脚本、图片用相对路径写，CSS 和现在的 JavaScript 都按浏览器的那一套跑，不需要为这个 App 加标记、换前缀、塞特殊注释。</p>
+<p>一份正常的静态网页，原样就能进来：<code>&lt;link rel="stylesheet" href="style.css"&gt;</code>、<code>&lt;script src="app.js"&gt;</code>、<code>&lt;img src="images/a.png"&gt;</code>，只要文件和引用它的页面还在原来的相对位置，就不会出问题。</p>
+<p>唯一值得多写的，是给手机加一行视口声明，免得页面按电脑宽度排版：<code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code>。这不是 App 的要求，是手机浏览器的常识。</p>
+
+<h2><span class="n">2</span>一次导入，最少要做什么</h2>
+<p>首页底部点「＋ 添加文件」，三个入口按你的东西选一个：</p>
+<div class="card">
+  <p><span class="k">整个文件夹（最稳）</span>　选文件夹。里面的子页面、图片、样式、脚本会按原来的目录层级整份复制，相对路径一条都不用改。只要这套网页有图片或自己的样式，就选这一项。</p>
+  <p><span class="k">单页 → 选文件</span>　只适合样式和图片都写在页面里、或者都不需要的单个 html。选它只复制这一个文件，旁边的 <code>images/</code> 不会被带进来。</p>
+  <p><span class="k">地址 → 粘贴</span>　只认 <code>content://</code> 和 <code>file://</code> 开头的地址。日常很少用；<code>file://</code> 在现在的安卓上多半读不到，失败时会提示你改用「选择一个文件」。</p>
+</div>
+<p>点了之后等提示「导入好了」。文件多的时候要几秒，这期间再点只会得到「正在导入，等这一次弄完」。</p>
+
+<h2><span class="n">3</span>目录结构别改，首页认 index.html</h2>
+<p><code>index.html</code> 是这个站点的默认首页。它在哪一层，那一层就是你要选中的根目录；子页面、图片、样式、脚本保持原来的相对位置，谁也别挪。</p>
+<ul>
+  <li>导入是<span class="k">整份复制</span>进 App 的私有目录，不是链接。导完以后，原来那个文件夹不在了、改名了、U 盘拔了，都不影响已经进来的这一份。</li>
+  <li>复制的是你选中的那一层和它下面，最多往下 12 层。选高了会把无关目录一起带进来，选低了会缺文件。</li>
+  <li>没有 <code>index.html</code> 也能导，但没有默认首页：点开时 App 会告诉你「这个站点里没有页面文件」。补一个 <code>index.html</code>，重新导一次。</li>
+  <li>导进来之后就别在文件管理器里改原目录、再指望 App 跟着变——它不会。要改，改完重新导一遍。</li>
+</ul>
+<p>导进来之后，App 里没有「清掉文件」这个动作。把一条从首页拿掉，用的都是隐藏：左滑（默认关，要在开发者里打开；开了以后先弹确认）或长按 →「隐藏这一条」。文件还在 App 的私有目录里，设置 → 网页 →「恢复隐藏的页面」能放回来。真要清空，只能卸载 App，或者在系统设置里清除这个 App 的数据——那会把导入的网页、列表和设置一起清掉。</p>
+<p>左滑只是隐藏，不动文件本身，也不会动你手机原目录里的那份；原目录清空、改名了，都不影响已经导进来的副本。</p>
+
+<h2><span class="n">4</span>标准里也要注意的几件事</h2>
+<ul>
+  <li><span class="k">文件名大小写敏感。</span>　安卓上 <code>Logo.png</code> 和 <code>logo.png</code> 是两个文件。在 Windows 上能打开的页面，导进来可能就缺这张图——按页面里写的那个大小写，把文件名改对。</li>
+  <li><span class="k">中文文件名能用，但要写对。</span>　链接里别混全角括号、全角空格；复制来复制去最容易在这里差一个字符。</li>
+  <li><span class="k">别用绝对路径。</span>　<code>/assets/x.png</code>、<code>C:\…</code>、<code>file:///…</code> 都不行，只写相对路径，比如 <code>assets/x.png</code>；子目录里的页面用 <code>../images/a.png</code> 往上退。</li>
+  <li><span class="k"><code>&lt;base href&gt;</code> 少用。</span>　它会把页面里所有相对路径的起点改掉，本地打开时最容易把图片和样式带偏；能不用就不用。</li>
+  <li><span class="k">默认首页就是 <code>index.html</code>。</span>　没有它，App 不会猜别的文件当首页，只会告诉你「这个站点里没有页面文件」。</li>
+</ul>
+
+<h2><span class="n">5</span>非标准、进来会缺一块的</h2>
+<p>下面这些不是标准静态页面能解决的，导进来也跑不起来。不是 App 坏了，是它们本来就需要别的东西。</p>
+<div class="card">
+  <p><span class="bad">需要后端的</span>　PHP、接口、数据库、登录、提交表单。静态页面能进来，但没人应答，点了只会失败或者没反应。</p>
+  <p><span class="bad">外网 CDN 上的样式、字体、图片、脚本</span>　默认加载不到。要加载得同时开两层：设置 → 网页 →「允许网页联网」总开关，再在阅读页顶部允许这一页；而且那个站还得在、还愿意给。想稳，就把这些文件下载下来放进站点目录，改成本地相对路径。</p>
+  <p><span class="bad"><code>.htaccess</code>、服务端重写、SSR 产物</span>　这些靠服务器执行，App 只读本地文件。要跑 Node 才能生成页面的那类，导进来是半成品。</p>
+  <p><span class="bad">依赖 <code>file://</code> 特权的写法</span>　比如 <code>fetch('file://…')</code>、读本地任意路径的文件。阅读页把网页挂在 <code>https://localassets.local/</code> 下，这类写法会被安全策略挡住。要读站点自己的文件，写成相对路径（<code>fetch('data.json')</code>），跟普通网页一样，不联网也能读。</p>
+</div>
+<p>联网默认是关的，而且要两层：设置 → 网页 →「允许网页联网」总开关，再在阅读页顶部对具体页面允许。两层没同时开，页面里的 <code>fetch</code>、外链图片、字体、CDN 都发不出去；只放行你允许的这一页，App 不上传本地文件、不建账号、不做统计。页面取不到数据，先看状态条让不让联网，再看总开关，最后看手机有没有网。</p>
+
+<h2><span class="n">6</span>写完自检三步</h2>
+<ol>
+  <li><span class="k">本机浏览器直接打开。</span>　双击 <code>index.html</code>，首页、图片、样式、随便点两页，都能看全。</li>
+  <li><span class="k">复制整个文件夹再打开。</span>　换个位置复制一份，重新打开首页。还在，说明没有依赖文件夹外面的东西。</li>
+  <li><span class="k">导进 App 再走一遍。</span>　看首页、随便点两页、翻到最底下。这一步能抓到大小写和路径的问题。</li>
+</ol>
+<p>三步都过，这套网页就算准备好了。第三步才出问题，回上面第 3、4 节对照，或者去《排错清单》按现象查。</p>
+
+<h2><span class="n">7</span>下一步</h2>
+<p>导进来之后怎么翻、怎么分组、怎么放到桌面，看《使用守则》。遇到白屏、缺图、点了没反应，先翻《常见问题》；要按步骤排查，用《排错清单》。</p>
+<p>这一篇属于内置说明书，跟着 App 走，不占你的空间。</p>
+
+<div class="foot">
+  <a href="../guide/index.html">← 返回使用说明</a>
+  <a href="../guide/index.html">上一篇：使用说明</a>
+  <a href="../rules-use/index.html">下一篇：使用守则 →</a>
+</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>联网示例</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg:#0F1013; --card:#191B1F; --chip:#23262B;
+    --ink:#EDEEF0; --muted:#9AA1AC; --faint:#6E7480;
+    --line:#2A2D33; --accent:#FF6A3D; --on-accent:#180C05;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      color-scheme: light;
+      --bg:#F1F2F4; --card:#FFFFFF; --chip:#EDEDF1;
+      --ink:#17181C; --muted:#5C6270; --faint:#878D99;
+      --line:#DFDFE2; --accent:#B33A12; --on-accent:#FFFFFF;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; padding: 26px 20px 44px;
+    background: var(--bg); color: var(--ink);
+    font-size: 16px; line-height: 1.65; letter-spacing: .005em;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  }
+  main { max-width: 34em; margin: 0 auto; }
+  .eyebrow { margin: 0 0 10px; font-size: 13px; color: var(--muted); letter-spacing: .04em; }
+  h1 { margin: 0 0 12px; font-size: 23px; line-height: 1.28; letter-spacing: -.012em; }
+  .lead { margin: 0 0 10px; color: var(--muted); }
+  h2 { margin: 32px 0 12px; font-size: 17px; line-height: 1.4; }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 14px; padding-left: 20px; }
+  li { margin: 0 0 7px; padding-left: 2px; }
+  li::marker { color: var(--faint); }
+  .k { font-weight: 650; }
+  code {
+    background: var(--chip); border-radius: 6px; padding: 1px 6px; font-size: 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all;
+  }
+  a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .foot { margin: 38px 0 0; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 20px; font-size: 14px; }
+  .foot a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
+
+  /* 取数面板：默认态就是离线态，不点也有内容 */
+  .demo {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px; margin: 16px 0;
+  }
+  .demo-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .tag {
+    flex: none; font-size: 12px; color: var(--accent); background: var(--chip);
+    border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px;
+  }
+  .tag.off { color: var(--muted); }
+  .src {
+    min-width: 0; text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; color: var(--muted); word-break: break-all;
+  }
+  .ask { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+  .get {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 50px; border: 0; border-radius: 12px;
+    background: var(--accent); color: var(--on-accent);
+    font-family: inherit; font-size: 16px; font-weight: 700; letter-spacing: .01em;
+    cursor: pointer; transition: opacity .16s, transform .12s;
+  }
+  .get:active { opacity: .88; transform: scale(.99); }
+  .get[disabled] { opacity: .55; }
+  .get.plain { background: var(--chip); color: var(--ink); border: 1px solid var(--line); }
+  .out {
+    margin: 14px 0 0; padding: 14px 16px; border-radius: 12px;
+    background: var(--chip); border: 1px solid var(--line);
+  }
+  .out[data-state="ok"] { border-color: var(--accent); }
+  .out[data-state="disabled"] { border-left: 3px solid var(--accent); }
+  .out-t { margin: 0; font-size: 14px; font-weight: 650; line-height: 1.5; }
+  .out-d { margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+  .out-meta { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; word-break: break-all; }
+  .price { display: block; margin: 6px 0 2px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .price .num { font-size: 28px; font-weight: 700; }
+  .price .unit { margin-left: 8px; font-size: 13px; color: var(--muted); font-weight: 500; }
+  .price.sub .num { font-size: 20px; }
+  .fallback { margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+  details {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 0 16px; margin: 12px 0 16px;
+  }
+  details:not([open]) > *:not(summary) { display: none; }
+  summary { padding: 13px 0; cursor: pointer; font-size: 14px; font-weight: 650; }
+  pre {
+    margin: 0 0 14px; padding: 12px; overflow-x: auto; background: var(--chip);
+    border-radius: 8px; font-size: 12px; line-height: 1.55;
+  }
+  pre code {
+    padding: 0; background: none; border-radius: 0; font-size: inherit;
+    word-break: normal; white-space: pre;
+  }
+  @media (max-width: 400px) {
+    body { padding: 22px 16px 40px; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="eyebrow">内置说明 · 05</p>
+<h1>联网示例</h1>
+<p class="lead">这个 App 默认不联网。这一页只演示一件事：<span class="k">按一下，才去取一次；不按，什么都不发生</span>。你可以在阅读页顶部允许这一页联网，再点下面的按钮。</p>
+
+<!-- 一、要联网的那一个：金价 -->
+<div class="demo">
+  <div class="demo-top">
+    <span class="tag">联网 · 金价</span>
+    <span class="src">api.gold-api.com · open.er-api.com</span>
+  </div>
+  <p class="ask">点一次，取一次黄金价格（美元/盎司），再按当天汇率折成人民币/克。取不到就如实说取不到，不编数字。</p>
+  <button class="get" id="goldBtn" type="button">查一次金价</button>
+  <div class="out" id="goldOut" data-state="idle" aria-live="polite">
+    <p class="out-t">还没查</p>
+    <p class="out-d">点上面的按钮才会去取；这一页不会自己在后台连网。</p>
+  </div>
+</div>
+
+<!-- 二、不用联网的那一个：时间 -->
+<div class="demo">
+  <div class="demo-top">
+    <span class="tag off">不用联网 · 时间</span>
+    <span class="src">手机自带时钟</span>
+  </div>
+  <p class="ask">这个按钮一个请求都不发，读的是手机自己的时钟。按一下显示一次，不会自己跳秒。</p>
+  <button class="get plain" id="timeBtn" type="button">看现在北京时间几点</button>
+  <div class="out" id="timeOut" data-state="idle" aria-live="polite">
+    <p class="out-t">还没看</p>
+    <p class="out-d">这一条不需要任何权限：即使总开关关着、这一页没允许联网，也能用。</p>
+  </div>
+</div>
+
+<h2>为什么是「按一下」而不是实时</h2>
+<ul>
+  <li><span class="k">省电、省流量</span>：实时意味着页面一直连着网；按一下只在你要看的那一下出网。</li>
+  <li><span class="k">看得见</span>：出网这件事发生在你按下去的那一刻，不是背着你偷偷跑。</li>
+  <li><span class="k">关得掉</span>：不想联网，就别按，或者直接把这一页的允许关掉，页面照样能看。</li>
+</ul>
+
+<h2>开关在哪</h2>
+<ol>
+  <li>设置 → 网页 → 「允许网页联网」，这是总开关，默认关。</li>
+  <li>回到这一页，顶部那条状态条写着「此页未允许联网 · 点此允许」，点一下，这页才放行。</li>
+  <li>两处都开，按钮才有机会取到数；少一处，页面会直接告诉你「这一页还没允许联网」。</li>
+</ol>
+
+<h2>数据从哪来，能信到几分</h2>
+<ul>
+  <li>金价：<code>api.gold-api.com/price/XAU</code>，返回美元/盎司和一个更新时间。</li>
+  <li>汇率：<code>open.er-api.com</code>，按天更新，不是实时牌价。</li>
+  <li>折算：1 盎司 = 31.1035 克，人民币/克 = 美元价 × 汇率 ÷ 31.1035，只是换算，不含任何手续费。</li>
+  <li>所以这里的数字<span class="k">只用来演示流程</span>，不是报价、不是投资建议；要准确价格，去看交易所或正规行情。</li>
+</ul>
+
+<h2>联网之后，App 也不做这些</h2>
+<ul>
+  <li>不上传你导入的任何网页和文件。取数请求只带网址本身。</li>
+  <li>不建账号、不做统计、不把浏览记录发出去。</li>
+  <li>不会自己下载新版本。检查更新只查版本号，下载和安装仍然你自己动手。</li>
+</ul>
+
+<h2>三种结果，页面都会说清楚</h2>
+<ul>
+  <li><span class="k">没允许联网</span>：按钮照样能点，但会提示回顶部放行，不会假装在取。</li>
+  <li><span class="k">网络失败</span>：断网、接口挂了、超时，都会显示「没取到」，不编一个旧价格糊弄。</li>
+  <li><span class="k">取到了</span>：显示价格、单位和两个接口各自的时间戳，你自己判断新旧。</li>
+</ul>
+
+<details>
+  <summary>展开看这个按钮的代码</summary>
+  <pre><code>// 优先用 App 代取：页面没有网络句柄也能用，不受跨源限制
+window.LocalNet.fetchJson('https://api.gold-api.com/price/XAU', 'onGold');
+
+window.onGold = function (json) {
+  // 取到了：{ name, price, symbol, updatedAt, ... }
+  // 被挡了：{ error: 'NET_DISABLED' }
+};
+
+// 降级：页面自己 fetch（需要 https 来源，且接口允许跨源）
+fetch('https://api.gold-api.com/price/XAU', { cache: 'no-store' })
+  .then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  })
+  .then(function (json) { /* 渲染 */ })
+  .catch(function () { /* 显示「没取到」 */ });</code></pre>
+</details>
+
+<p class="fallback">这一页本身没有任何外部资源（不引 CDN、不引图片、不引字体），断网时也完整可读——这一条比上面那个按钮更值得学。</p>
+
+<div class="foot">
+  <a href="../guide/index.html">回到总目录</a>
+  <a href="../troubleshoot/index.html">上一篇：遇到问题</a>
+  <a href="../rules-use/index.html">下一篇：怎么用</a>
+</div>
+
+</main>
+<script>
+(function () {
+  var GOLD = 'https://api.gold-api.com/price/XAU';
+  var FX = 'https://open.er-api.com/v6/latest/USD';
+  var OZ_GRAM = 31.1034768;
+  var seq = 0;
+
+  function $(id) { return document.getElementById(id); }
+
+  function paint(node, state, title, desc, meta) {
+    node.setAttribute('data-state', state);
+    var html = '<p class="out-t">' + title + '</p>';
+    if (desc) html += '<p class="out-d">' + desc + '</p>';
+    if (meta) html += '<p class="out-meta">' + meta + '</p>';
+    node.innerHTML = html;
+  }
+
+  // 同一套 API：有 App 代取就走代取，没有就自己 fetch
+  function ask(url) {
+    if (window.LocalNet && typeof window.LocalNet.fetchJson === 'function') {
+      return new Promise(function (resolve) {
+        var name = '__ln' + (++seq);
+        var done = false;
+        window[name] = function (v) {
+          if (done) return;
+          done = true;
+          try { delete window[name]; } catch (e) { window[name] = undefined; }
+          resolve(v && v.error ? { __error: v.error } : v);
+        };
+        try {
+          window.LocalNet.fetchJson(url, name);
+        } catch (e) {
+          resolve({ __error: 'BRIDGE' });
+        }
+        setTimeout(function () {
+          if (!done) { done = true; resolve({ __error: 'TIMEOUT' }); }
+        }, 15000);
+      });
+    }
+    return fetch(url, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+
+  function fail(e) {
+    var code = e && e.__error ? e.__error : '';
+    if (code === 'NET_DISABLED') {
+      return ['disabled', '这一页还没允许联网',
+        '点下面的「请求联网」按钮，同意后会自动重新查询。'];
+    }
+    return ['fail', '没取到', '可能是断网、接口挂了，或者这次请求超时。过一会儿再点一次。'];
+  }
+
+  // 没权限时拉起 App 的原生权限窗；同意后自动重查，拒绝什么都不做（下次点会再弹）。
+  var requesting = false;
+  function requestNet(onGranted) {
+    if (requesting) return;
+    if (!window.LocalNet || typeof window.LocalNet.requestNetPermission !== 'function') {
+      // 老版本 App 没有这个接口：退回原来的文字提示，不崩
+      onGranted(false);
+      return;
+    }
+    requesting = true;
+    var name = '__netReq' + (++seq);
+    var done = false;
+    window[name] = function (r) {
+      if (done) return;
+      done = true;
+      requesting = false;
+      try { delete window[name]; } catch (e) { window[name] = undefined; }
+      onGranted(!!(r && r.granted));
+    };
+    try {
+      window.LocalNet.requestNetPermission(name);
+    } catch (e) {
+      done = true; requesting = false; onGranted(false);
+    }
+    setTimeout(function () {
+      if (!done) { done = true; requesting = false; onGranted(false); }
+    }, 60000);
+  }
+
+  function fmtTime(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    return d.toLocaleString('zh-CN', { hour12: false });
+  }
+
+  function runGold() {
+    var btn = $('goldBtn'), out = $('goldOut');
+    btn.disabled = true;
+    paint(out, 'loading', '正在取…', '请求已经发出，最多等十来秒。');
+    return ask(GOLD).then(function (gold) {
+      if (gold.__error) {
+        if (gold.__error === 'NET_DISABLED') {
+          // 没权限：先渲染提示，再拉原生权限窗；同意后自动重查，拒绝就停在这里
+          paint(out, 'disabled', '这一页还没允许联网', '在弹窗里同意后会自动重新查询。');
+          return new Promise(function (resolve) {
+            requestNet(function (granted) {
+              if (granted) resolve(runGold());   // 同意：重查（这次已有权限，不会再弹）
+              else resolve(null);                // 拒绝：不动，下次点按钮会再弹
+            });
+          });
+        }
+        var f = fail(gold);
+        paint(out, f[0], f[1], f[2]);
+        return null;
+      }
+      return ask(FX).then(function (fx) {
+        if (fx.__error) {
+          paint(out, 'partial', '只取到美元价',
+            '汇率没取到，所以不折算人民币——不拿旧汇率拼一个数出来。',
+            '金价 $' + Number(gold.price).toFixed(2) + ' / 盎司 · 更新于 ' + fmtTime(gold.updatedAt));
+          return;
+        }
+        var cny = Number(gold.price) * Number(fx.rates.CNY) / OZ_GRAM;
+        var html = '<p class="out-t">取到了</p>'
+          + '<span class="price"><span class="num">¥' + cny.toFixed(2) + '</span><span class="unit">人民币/克（折算）</span></span>'
+          + '<span class="price sub"><span class="num">$' + Number(gold.price).toFixed(2) + '</span><span class="unit">美元/盎司（原始）</span></span>'
+          + '<p class="out-meta">金价时间 ' + fmtTime(gold.updatedAt)
+          + ' · 汇率 ' + fx.rates.CNY + '（' + (fx.time_last_update_utc || fx.date || '') + '）'
+          + ' · 按 1 盎司 = 31.1035 克折算，不含手续费</p>';
+        out.setAttribute('data-state', 'ok');
+        out.innerHTML = html;
+      });
+    }).catch(function () {
+      var f = fail(null);
+      paint(out, f[0], f[1], f[2]);
+    }).then(function () {
+      btn.disabled = false;
+    });
+  }
+
+  $('goldBtn').addEventListener('click', runGold);
+
+  $('timeBtn').addEventListener('click', function () {
+    var parts = new Intl.DateTimeFormat('zh-CN', {
+      timeZone: 'Asia/Shanghai', hour12: false,
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    }).formatToParts(new Date());
+    var m = {};
+    parts.forEach(function (p) { m[p.type] = p.value; });
+    paint($('timeOut'), 'ok',
+      m.hour + ':' + m.minute + ':' + m.second,
+      '北京时间 · ' + m.year + '-' + m.month + '-' + m.day,
+      '读的是这台手机的时钟；时间不对，去系统设置里校时。');
+  });
+})();
+</script>
+</body>
+</html>

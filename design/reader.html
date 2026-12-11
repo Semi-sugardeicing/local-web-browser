@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<script data-lwb-theme-boot>
+/* _LWB_THEME_BOOT v2 主题：URL 参数优先（设计台隔离 iframe 存储不共享时的保险），其次 localStorage */
+(function () {
+  function param(k){try{return new URLSearchParams(location.search).get(k);}catch(e){return null;}}
+  var t = param('t');
+  if (t && ['light','dark','auto'].indexOf(t) >= 0) {
+    try { localStorage.setItem('lwb.theme', t); } catch (e) {}
+  } else {
+    t = 'dark';
+    try { t = localStorage.getItem('lwb.theme') || 'dark'; } catch (e) {}
+    if (['light','dark','auto'].indexOf(t) < 0) t = 'dark';
+  }
+  var sys = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
+  var eff = t === 'auto' ? ((sys && sys.matches) ? 'light' : 'dark') : t;
+  document.documentElement.dataset.theme = eff;
+  window.__lwbTheme = t;
+
+  /* 给本地 .html 跳转补主题参数，去掉旧 t 避免累加 */
+  function withTheme(u){
+    if(!/\.html(\?|#|$)/.test(u)) return u;
+    var hash='', q='';
+    var hi=u.indexOf('#'); if(hi>=0){hash=u.slice(hi);u=u.slice(0,hi);}
+    var qi=u.indexOf('?'); if(qi>=0){q=u.slice(qi+1);u=u.slice(0,qi);}
+    var parts=q.split('&').filter(function(p){return p && p.split('=')[0]!=='t';});
+    parts.push('t='+encodeURIComponent(window.__lwbTheme||t));
+    return u+'?'+parts.join('&')+hash;
+  }
+  window.__lwbWithTheme = withTheme;
+  /* 捕获阶段，早于各页自己的 data-go 点击处理器 */
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a');
+    if(!a) return;
+    ['href','data-go'].forEach(function(attr){
+      var v=a.getAttribute(attr);
+      if(v && /\.html(\?|#|$)/.test(v)) a.setAttribute(attr, withTheme(v));
+    });
+  }, true);
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>使用说明 · 本地网页浏览器</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  .web-frame{display:block;width:100%;height:100%;border:0;background:#0F1013;color-scheme:light dark}
+  /* 按站点允许联网：默认关着，点这条才放行这一页。点击区 44px，视觉条 36px，不挤压下面的网页 */
+  .netbar{
+    flex:none;position:relative;isolation:isolate;display:flex;align-items:center;gap:8px;
+    width:100%;min-height:44px;padding:0 20px;
+    border:0;background:transparent;color:var(--muted);
+    font-family:inherit;font-size:12px;line-height:1.3;
+    text-align:left;cursor:pointer;
+  }
+  .netbar::before{
+    content:'';position:absolute;left:0;right:0;top:4px;bottom:4px;z-index:-1;
+    background:var(--card);border-bottom:1px solid var(--line);
+  }
+  .netbar:active::before{background:var(--card2)}
+  .netbar .dot{width:6px;height:6px;flex:none;border-radius:50%;background:var(--muted)}
+  .netbar[aria-pressed="true"]{color:var(--ink)}
+  .netbar[aria-pressed="true"] .dot{background:var(--accent)}
+</style>
+</head>
+<body>
+<div class="screen screen--fixed">
+
+  <div class="safe"></div>
+
+  <div class="subtopbar tb4">
+    <a class="back" href="home.html" aria-label="返回">‹</a>
+    <div class="t">使用说明</div>
+    <div class="acts">
+      <a class="act" href="reader-sheet.html" aria-label="更多">⋯</a>
+      <a class="act" href="#" aria-label="重新载入" id="reload-btn">⟳</a>
+    </div>
+  </div>
+
+  <!-- 阅读页顶部：这一页还没允许联网时，点一下才放行。不要堆按钮 -->
+  <button class="netbar" type="button" aria-pressed="false">
+    <span class="dot" aria-hidden="true"></span>
+    <span class="netbar-label">此页未允许联网 · 点一下允许</span>
+  </button>
+
+  <!-- 这一层就是 WebView：srcdoc 里装的就是 APK 内 assets/builtin/guide/index.html 的原文 -->
+  <div class="web">
+    <iframe class="web-frame" title="使用说明" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;zh-CN&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;@@TITLE@@&lt;/title&gt;
+&lt;style&gt;
+  :root {
+    color-scheme: dark;
+    --bg:#0F1013; --card:#191B1F; --chip:#23262B;
+    --ink:#EDEEF0; --muted:#9AA1AC; --faint:#6E7480;
+    --line:#2A2D33; --accent:#FF6A3D;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      color-scheme: light;
+      --bg:#F1F2F4; --card:#FFFFFF; --chip:#EDEEF1;
+      --ink:#17181C; --muted:#5C6270; --faint:#878D99;
+      --line:#DFDFE2; --accent:#B33A12;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; padding: 26px 20px 44px;
+    background: var(--bg); color: var(--ink);
+    font-size: 16px; line-height: 1.65; letter-spacing: .005em;
+    font-family: -apple-system, BlinkMacSystemFont, &quot;PingFang SC&quot;, &quot;HarmonyOS Sans SC&quot;, &quot;Noto Sans SC&quot;, &quot;Microsoft YaHei&quot;, sans-serif;
+  }
+  main { max-width: 34em; margin: 0 auto; }
+  .eyebrow { margin: 0 0 10px; font-size: 15px; color: var(--faint); letter-spacing: .04em; }
+  h1 { margin: 0 0 12px; font-size: 26px; line-height: 1.28; letter-spacing: -.012em; }
+  .lead { margin: 0 0 10px; color: var(--muted); }
+  h2 { margin: 32px 0 12px; font-size: 17px; line-height: 1.4; }
+  h2 .n { color: var(--accent); margin-right: 8px; font-variant-numeric: tabular-nums; font-size: 15px; }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 14px; padding-left: 20px; }
+  li { margin: 0 0 7px; padding-left: 2px; }
+  li::marker { color: var(--faint); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 4px; margin: 12px 0 16px; }
+  .card &gt; :last-child { margin-bottom: 12px; }
+  .k { font-weight: 650; }
+  a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .toc { list-style: none; margin: 0 0 8px; padding: 0; }
+  .toc li { margin: 0 0 10px; padding: 0; }
+  .toc a { display: block; text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .toc b { display: block; font-size: 16px; font-weight: 650; }
+  .toc span { display: block; color: var(--muted); font-size: 15px; margin-top: 4px; }
+  .toc i { color: var(--accent); font-style: normal; margin-right: 8px; font-variant-numeric: tabular-nums; font-size: 15px; }
+  .foot { margin: 38px 0 0; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 20px; font-size: 15px; }
+  .foot a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
+  @media (max-width: 400px) {
+    body { padding: 22px 16px 40px; }
+    h1 { font-size: 23px; }
+  }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;main&gt;
+
+&lt;p class=&quot;eyebrow&quot;&gt;内置说明 · 总目录&lt;/p&gt;
+&lt;h1&gt;@@TITLE@@&lt;/h1&gt;
+&lt;p class=&quot;lead&quot;&gt;这个 App 只做一件事：把手机里的网页整份搬进自己的目录，之后不联网也能翻。下面五篇是它的全部规矩和演示：《导入守则》《使用守则》《常见问题》《排错清单》，最后一篇《联网示例》演示联网。读完大概十分钟。&lt;/p&gt;
+
+&lt;h2&gt;&lt;span class=&quot;n&quot;&gt;1&lt;/span&gt;它是什么&lt;/h2&gt;
+&lt;p&gt;一个只读本地文件的网页浏览器。你挑一个网页文件夹、或者一个单独的 html，App 会把它复制进自己的私有目录，再用系统的 WebView 打开。原件不在了、改名了、U 盘拔了，都不影响已经导入的那一份。&lt;/p&gt;
+&lt;p&gt;默认不联网，也不搜索、不上传、没有账号。它确实有网络权限，但开关默认关着：只有你先在设置里打开「允许网页联网」总开关，再在具体页面顶部点一下允许，这一页才能发请求。没允许的页面跟以前一样，指向互联网的东西都不会真的发出去。&lt;/p&gt;
+&lt;p&gt;首页以分组卡片呈现；组内条目可以移动、可以隐藏，也能把某一页放到手机桌面，点桌面上的图标直接进那一页。&lt;/p&gt;
+&lt;p&gt;运行环境：Android 14（API 34）及以上。&lt;/p&gt;
+
+&lt;h2&gt;&lt;span class=&quot;n&quot;&gt;2&lt;/span&gt;三个用得上的场景&lt;/h2&gt;
+&lt;div class=&quot;card&quot;&gt;
+  &lt;p&gt;&lt;span class=&quot;k&quot;&gt;看下载的资料&lt;/span&gt;　从电脑或网盘拿到的整套离线文档：HTML 导出的帮助手册、电子书的分章页面。解压后是一个文件夹，直接导那个文件夹，首页、目录、章节跳转都照旧。&lt;/p&gt;
+  &lt;p&gt;&lt;span class=&quot;k&quot;&gt;看自己写的笔记网页&lt;/span&gt;　用笔记软件导出成 HTML 的笔记，图片通常放在旁边的子文件夹里。导整个文件夹，别只挑 html。&lt;/p&gt;
+  &lt;p&gt;&lt;span class=&quot;k&quot;&gt;看离线文档&lt;/span&gt;　别人发来的网页版说明书、教程。先确认它没有引用外网的样式、字体、图片，否则进来会缺一块。&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;h2&gt;&lt;span class=&quot;n&quot;&gt;3&lt;/span&gt;一次完整的流程&lt;/h2&gt;
+&lt;ol&gt;
+  &lt;li&gt;首页底部点「＋ 添加文件」，选文件夹、选一个文件，或者粘贴地址。&lt;/li&gt;
+  &lt;li&gt;App 把内容复制进私有目录，等它提示「导入好了」。&lt;/li&gt;
+  &lt;li&gt;回首页，对应的分组里多一行，点开。&lt;/li&gt;
+  &lt;li&gt;系统 WebView 渲染页面，页面要的本地资源由 App 从本地文件应答；没允许联网时，指向互联网的请求发不出去。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;组里每条下面那行小字是这一条的全部信息：站点写「首页文件名 · N 个页面 · 大小」，单个文件写「大小 · 时间」。写着「没有首页」的站点，点开会告诉你这个站点里没有页面文件。&lt;/p&gt;
+
+&lt;h2&gt;&lt;span class=&quot;n&quot;&gt;4&lt;/span&gt;往下读&lt;/h2&gt;
+&lt;ul class=&quot;toc&quot;&gt;
+  &lt;li data-doc=&quot;rules-import&quot;&gt;&lt;a href=&quot;#&quot; data-doc=&quot;rules-import&quot;&gt;&lt;i&gt;01&lt;/i&gt;&lt;b&gt;导入守则&lt;/b&gt;&lt;span&gt;什么东西能进、怎么进、为什么有的网页进来就坏&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li data-doc=&quot;rules-use&quot;&gt;&lt;a href=&quot;#&quot; data-doc=&quot;rules-use&quot;&gt;&lt;i&gt;02&lt;/i&gt;&lt;b&gt;使用守则&lt;/b&gt;&lt;span&gt;列表怎么操作、阅读页那几个按钮、设置项各管什么&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li data-doc=&quot;faq&quot;&gt;&lt;a href=&quot;#&quot; data-doc=&quot;faq&quot;&gt;&lt;i&gt;03&lt;/i&gt;&lt;b&gt;常见问题&lt;/b&gt;&lt;span&gt;白屏、样式丢了、图片不出来、能不能上网&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li data-doc=&quot;troubleshoot&quot;&gt;&lt;a href=&quot;#&quot; data-doc=&quot;troubleshoot&quot;&gt;&lt;i&gt;04&lt;/i&gt;&lt;b&gt;排错清单&lt;/b&gt;&lt;span&gt;按「现象 → 先查什么 → 怎么解决」一步步来&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li data-doc=&quot;net-demo&quot;&gt;&lt;a href=&quot;#&quot; data-doc=&quot;net-demo&quot;&gt;&lt;i&gt;05&lt;/i&gt;&lt;b&gt;联网示例&lt;/b&gt;&lt;span&gt;按站点开关联网，按需取一次金价数据&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;首页现在按分组卡片排：「示例」永远第一，然后是我导入的、自定义分组、未分组；置顶的组排在「示例」后面。组里的条目能移动、能隐藏，也能把某一页放到手机桌面，点图标直接进来。&lt;/p&gt;
+
+&lt;h2&gt;&lt;span class=&quot;n&quot;&gt;5&lt;/span&gt;联网是关着的，要一处一处放行&lt;/h2&gt;
+&lt;p&gt;默认状态和以前一样：不联网。要联网，得同时满足两层：&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class=&quot;k&quot;&gt;总开关&lt;/span&gt;　设置 → 网页 → 「允许网页联网」。默认关。关着的时候，任何页面都发不出请求。&lt;/li&gt;
+  &lt;li&gt;&lt;span class=&quot;k&quot;&gt;按页允许&lt;/span&gt;　阅读页顶部有一条状态条，写着「此页未允许联网」时，点一下才允许这一页。总开关开着、这一页没允许，仍然取不到数据。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;两层都开了，页面才能 &lt;code&gt;fetch&lt;/code&gt; 真实的 https 来源，或者用 &lt;code&gt;window.LocalNet.fetchJson(url, &#x27;回调名&#x27;)&lt;/code&gt; 让 App 代取一次 JSON。没允许时，这个接口只回 &lt;code&gt;{&quot;error&quot;:&quot;NET_DISABLED&quot;}&lt;/code&gt;，不会真的发请求。&lt;/p&gt;
+&lt;p&gt;为什么默认关：导进来的网页大多是从别处搬来的，不该因为打开一次就替它向外面发请求。默认关是这个 App 的底线。&lt;/p&gt;
+&lt;p&gt;能联网也不等于什么都回来了。外链样式、在线字体、CDN 脚本能不能加载，仍然看页面自己的写法和来源是否放行；靠接口取数的页面，接口挂了、手机断网，也还是取不到。App 自己不收集东西：不上传导入的文件，不建账号，不做统计。联网只发生在你允许的页面里，以及你点「检查更新」去 GitHub 查版本的时候。&lt;/p&gt;
+
+&lt;div class=&quot;foot&quot;&gt;
+  &lt;a href=&quot;#&quot; data-doc=&quot;rules-import&quot;&gt;下一篇：导入守则 →&lt;/a&gt;
+&lt;/div&gt;
+
+&lt;/main&gt;
+&lt;script&gt;
+document.addEventListener('click',function(e){
+  var el=e.target;
+  while(el&amp;&amp;el!==document){
+    if(el.getAttribute&amp;&amp;el.getAttribute('data-doc')){
+      e.preventDefault();
+      var doc=el.getAttribute('data-doc');
+      try{ parent.__reader.openDoc(doc); }
+      catch(err){ parent.postMessage({type:'lwb-doc',doc:doc},'*'); }
+      return;
+    }
+    el=el.parentNode;
+  }
+});
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var DEFAULT_TITLE='使用说明';
+  var DOC_NAMES={
+    guide:'使用说明',
+    'rules-import':'导入守则',
+    'rules-use':'使用守则',
+    faq:'常见问题',
+    troubleshoot:'排错清单',
+    'net-demo':'联网示例'
+  };
+  var params=new URLSearchParams(location.search);
+  var n=(params.get('n')||'').trim();
+  var g=params.get('g')||'';
+  var f=params.get('f')||'';
+  var topTitle=document.querySelector('.subtopbar .t');
+  var frame=document.querySelector('.web-frame');
+  var baseSrcdoc=frame.getAttribute('srcdoc');
+  var displayName=n||DEFAULT_TITLE;
+  if(g) document.body.setAttribute('data-group',g);
+  if(f) document.body.setAttribute('data-path',f);
+
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function setTitle(name){
+    topTitle.textContent=name;
+    frame.title=name;
+    document.title=name+' · 本地网页浏览器';
+  }
+
+  function showGuide(){
+    setTitle(displayName);
+    frame.srcdoc=baseSrcdoc.split('@@TITLE@@').join(esc(displayName));
+  }
+
+  function placeholder(name,doc){
+    var sName=esc(name);
+    var sDoc=esc(doc);
+    var open='\x3Cscript>';
+    var close='\x3C/script>';
+    return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
+      +'<meta name="viewport" content="width=device-width, initial-scale=1">'
+      +'<title>'+sName+'</title><style>'
+      +':root{color-scheme:dark;--bg:#0F1013;--card:#191B1F;--ink:#EDEEF0;--muted:#9AA1AC;--faint:#6E7480;--line:#2A2D33;--accent:#FF6A3D}'
+      +'*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}'
+      +'body{margin:0;padding:26px 20px 44px;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.65;'
+      +'font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",sans-serif}'
+      +'main{max-width:34em;margin:0 auto}'
+      +'.eyebrow{margin:0 0 10px;font-size:15px;color:var(--faint);letter-spacing:.04em}'
+      +'h1{margin:0 0 12px;font-size:26px;line-height:1.28;letter-spacing:-.012em}'
+      +'.lead{margin:0 0 18px;color:var(--muted)}'
+      +'a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}'
+      +'a.back{display:inline-block;margin-top:24px;padding:10px 0;font-size:14px}'
+      +'</style></head><body><main>'
+      +'<p class="eyebrow">内置说明</p>'
+      +'<h1>'+sName+'</h1>'
+      +'<p class="lead">这一篇在 App 里由 assets/builtin/'+sDoc+'/index.html 提供，原型里只做跳转示意。</p>'
+      +'<a class="back" href="#" data-doc="guide">← 回使用说明</a>'
+      +'</main>'+open
+      +'document.addEventListener("click",function(e){var el=e.target;while(el&&el!==document){'
+      +'if(el.getAttribute&&el.getAttribute("data-doc")){e.preventDefault();var d=el.getAttribute("data-doc");'
+      +'try{parent.__reader.openDoc(d);}catch(err){parent.postMessage({type:"lwb-doc",doc:d},"*");}return;}'
+      +'el=el.parentNode;}});'
+      +close+'</body></html>';
+  }
+
+  function openDoc(doc){
+    if(doc==='guide'){ showGuide(); return; }
+    var name=DOC_NAMES[doc]||doc;
+    setTitle(name);
+    frame.srcdoc=placeholder(name,doc);
+  }
+
+  window.addEventListener('message',function(e){
+    if(!e.data||e.data.type!=='lwb-doc') return;
+    openDoc(e.data.doc);
+  });
+
+  var netbar=document.querySelector('.netbar');
+  netbar.addEventListener('click',function(){
+    var allowed=netbar.getAttribute('aria-pressed')==='true';
+    netbar.setAttribute('aria-pressed',allowed?'false':'true');
+    netbar.querySelector('.netbar-label').textContent=allowed
+      ?'此页未允许联网 · 点一下允许'
+      :'此页已允许联网 · 点一下收回';
+  });
+
+  window.__reader={openDoc:openDoc,showGuide:showGuide,setTitle:setTitle};
+  showGuide();
+})();
+
+  (function () {
+    var rb = document.getElementById('reload-btn');
+    if (rb) rb.addEventListener('click', function (e) {
+      e.preventDefault();
+      location.href = 'reader.html' + location.search;
+    });
+  })();
+</script>
+
+<script data-lwb-reader-ctx>
+/* 阅读三页共享页面上下文 f/g/n：标题跟随 n，内部链接带上参数 */
+(function(){
+  var p=new URLSearchParams(location.search);
+  var n=(p.get('n')||'').trim(), g=p.get('g')||'', f=p.get('f')||'';
+  var ctx='';
+  if(f) ctx+='f='+encodeURIComponent(f);
+  if(g) ctx+=(ctx?'&':'')+'g='+encodeURIComponent(g);
+  if(n) ctx+=(ctx?'&':'')+'n='+encodeURIComponent(n);
+  var title=n||'使用说明';
+  if(n){
+    ['.subtopbar .t','.sheet h2','.web-page h1'].forEach(function(sel){
+      var el=document.querySelector(sel); if(el) el.textContent=title;
+    });
+    document.title=title+' · 本地网页浏览器';
+  }
+  ['.subtopbar .acts a','.sheet a.opt'].forEach(function(sel){
+    [].forEach.call(document.querySelectorAll(sel),function(a){
+      var href=a.getAttribute('href')||'';
+      if(!/\.html/.test(href)||href.indexOf('home.html')>=0||!ctx) return;
+      if(href.indexOf('?')>=0) return;   // 已有参数不重复加
+      a.setAttribute('href',href+'?'+ctx);
+    });
+  });
+})();
+</script>
+</body>
+</html>

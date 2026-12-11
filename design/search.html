@@ -1,0 +1,195 @@
+<!doctype html>
+<!-- 搜索结果：分「分组」「条目」两段，一个输入框同时搜两者；组名命中只出分组段，点进组看条目。首页边打边搜带 q 进来。 -->
+<html lang="zh-CN" data-theme="dark">
+<head>
+<script data-lwb-theme-boot>
+/* _LWB_THEME_BOOT v2 主题：URL 参数优先（设计台隔离 iframe 存储不共享时的保险），其次 localStorage */
+(function () {
+  function param(k){try{return new URLSearchParams(location.search).get(k);}catch(e){return null;}}
+  var t = param('t');
+  if (t && ['light','dark','auto'].indexOf(t) >= 0) {
+    try { localStorage.setItem('lwb.theme', t); } catch (e) {}
+  } else {
+    t = 'dark';
+    try { t = localStorage.getItem('lwb.theme') || 'dark'; } catch (e) {}
+    if (['light','dark','auto'].indexOf(t) < 0) t = 'dark';
+  }
+  var sys = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
+  var eff = t === 'auto' ? ((sys && sys.matches) ? 'light' : 'dark') : t;
+  document.documentElement.dataset.theme = eff;
+  window.__lwbTheme = t;
+
+  /* 给本地 .html 跳转补主题参数，去掉旧 t 避免累加 */
+  function withTheme(u){
+    if(!/\.html(\?|#|$)/.test(u)) return u;
+    var hash='', q='';
+    var hi=u.indexOf('#'); if(hi>=0){hash=u.slice(hi);u=u.slice(0,hi);}
+    var qi=u.indexOf('?'); if(qi>=0){q=u.slice(qi+1);u=u.slice(0,qi);}
+    var parts=q.split('&').filter(function(p){return p && p.split('=')[0]!=='t';});
+    parts.push('t='+encodeURIComponent(window.__lwbTheme||t));
+    return u+'?'+parts.join('&')+hash;
+  }
+  window.__lwbWithTheme = withTheme;
+  /* 捕获阶段，早于各页自己的 data-go 点击处理器 */
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a');
+    if(!a) return;
+    ['href','data-go'].forEach(function(attr){
+      var v=a.getAttribute(attr);
+      if(v && /\.html(\?|#|$)/.test(v)) a.setAttribute(attr, withTheme(v));
+    });
+  }, true);
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>搜索 · 本地网页浏览器</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="screen">
+
+  <div class="safe"></div>
+
+  <div class="ghead">
+    <a class="back" href="home.html" aria-label="回首页">‹</a>
+    <div class="gt">搜索</div>
+    <div class="gc" id="count">0 个分组 · 0 个条目</div>
+  </div>
+
+  <div class="searchwrap">
+    <div class="searchbox">
+      <span class="mag" aria-hidden="true"></span>
+      <input id="q" type="text" placeholder="搜分组、条目名字" autocomplete="off" aria-label="搜索分组和条目">
+      <button class="clear" id="clear" type="button" aria-label="清空搜索" hidden>×</button>
+    </div>
+  </div>
+
+  <div class="results on" id="gresults">
+    <div class="rh">分组</div>
+    <div id="glist"></div>
+    <p class="snote" id="gsnote" hidden></p>
+  </div>
+
+  <div class="results on" id="results">
+    <div class="rh">条目</div>
+    <div id="ilist"></div>
+  </div>
+
+  <!-- 提示放在 sections 外面：两段都空的时候它还得能显示 -->
+  <p class="empty" id="empty" hidden style="margin:0;padding:14px 16px">输入关键词，分组和条目一起搜。</p>
+
+</div>
+
+<script>
+/* 和 group.html 同一份数据；真做进 App 时换成站点索引查出来的结果 */
+var GROUPS = [
+  { name: '示例', sys: 1, builtin: 1, items: [
+    { f: 'builtin/guide/index.html', n: '使用说明' },
+    { f: 'builtin/rules-import/index.html', n: '导入守则' },
+    { f: 'builtin/rules-use/index.html', n: '使用守则' },
+    { f: 'builtin/faq/index.html', n: '常见问题' },
+    { f: 'builtin/troubleshoot/index.html', n: '排错清单' },
+    { f: 'builtin/net-demo/index.html', n: '联网示例' } ] },
+  { name: '工作资料', items: [
+    { f: '项目周报.html', n: '项目周报', d: '42 KB · 今天', pin: 1 },
+    { f: '接口文档', n: '接口文档', d: 'index.html · 6 个页面 · 96 KB', pin: 1 },
+    { f: '季度复盘.html', n: '季度复盘', d: '18 KB · 11 月 28 日' },
+    { f: '接口对照表.html', n: '接口对照表', d: '26 KB · 12 月 5 日' },
+    { f: '会议纪要-11月.html', n: '会议纪要-11月', d: '14 KB · 11月18日' },
+    { f: '需求清单.html', n: '需求清单', d: '9 KB · 11月20日' },
+    { f: '上线检查表.html', n: '上线检查表', d: '7 KB · 11月12日' },
+    { f: '旧周报归档.html', n: '旧周报归档', d: '55 KB · 10 月 30 日' } ] },
+  { name: '学习', items: [
+    { f: 'CSS 教程笔记.html', n: 'CSS 教程笔记', d: '31 KB · 今天' },
+    { f: 'JS 异步笔记.html', n: 'JS 异步笔记', d: '22 KB · 12月4日' },
+    { f: 'HTTP 缓存.html', n: 'HTTP 缓存', d: '15 KB · 11月26日' },
+    { f: 'Flex 布局速查.html', n: 'Flex 布局速查', d: '8 KB · 11月15日' },
+    { f: '正则速查.html', n: '正则速查', d: '6 KB · 11月3日' },
+    { f: 'WebView 限制.md', n: 'WebView 限制', d: '4 KB · 10月21日' } ] },
+  { name: '我导入的', items: [
+    { f: '前端速查.html', n: '前端速查', d: '64 KB · 今天' },
+    { f: '前端速查2.html', n: '前端速查2', d: '28 KB · 12 月 2 日' },
+    { f: '前端速查3.html', n: '前端速查3', d: '12 KB · 11 月 22 日' } ] },
+  { name: '未分组', items: [
+    { f: '旧笔记.html', n: '旧笔记', d: '11 KB · 11 月 9 日' },
+    { f: '随手记.html', n: '随手记', d: '1 KB · 7月2日' } ] }
+];
+
+(function () {
+  var q = document.getElementById('q');
+  var clear = document.getElementById('clear');
+  var count = document.getElementById('count');
+  var glist = document.getElementById('glist');
+  var ilist = document.getElementById('ilist');
+  var empty = document.getElementById('empty');
+  var gres = document.getElementById('gresults');
+  var res = document.getElementById('results');
+
+  var params = new URLSearchParams(location.search);
+  if (params.get('q')) q.value = params.get('q');
+
+  function groupHref(g) { return 'group.html?g=' + encodeURIComponent(g.name); }
+
+  function filter() {
+    var v = q.value.trim().toLowerCase();
+    var raw = q.value;                       // × 只看有没有字，含空格
+    glist.innerHTML = ''; ilist.innerHTML = '';
+    var ng = 0, ni = 0;
+
+    clear.hidden = raw.length === 0;
+
+    if (!v) {                                // 没输入：两段都不铺，给一句提示
+      gres.hidden = true; res.hidden = true;
+      count.textContent = '0 个分组 · 0 个条目';
+      empty.hidden = false;
+      empty.textContent = '输入关键词，分组和条目一起搜。';
+      return;
+    }
+
+    GROUPS.forEach(function (g) {
+      if (g.name.toLowerCase().indexOf(v) === -1) return;
+      ng++;
+      var a = document.createElement('a');
+      a.className = 'result';
+      a.href = groupHref(g);
+      a.innerHTML = '<span class="ico">▤</span><span class="main"><span class="t">' + g.name + '</span>'
+        + '<span class="d">' + g.items.length + ' 个</span></span><span class="chev">›</span>';
+      glist.appendChild(a);
+    });
+
+    GROUPS.forEach(function (g) {
+      g.items.forEach(function (it) {
+        if (it.n.toLowerCase().indexOf(v) === -1) return;
+        ni++;
+        var a = document.createElement('a');
+        a.className = 'result';
+        a.href = 'reader.html?f=' + encodeURIComponent(it.f)
+          + '&g=' + encodeURIComponent(g.name) + '&n=' + encodeURIComponent(it.n);
+        a.innerHTML = '<span class="ico">' + (it.f.indexOf('builtin/') === 0 ? '▤' : '▧') + '</span><span class="main"><span class="t">' + it.n + '</span>'
+          + '<span class="d">' + g.name + (it.d ? ' · ' + it.d : '') + '</span></span>'
+          + '<span class="chev">›</span>';
+        ilist.appendChild(a);
+      });
+    });
+
+    gres.hidden = ng === 0;
+    res.hidden = ni === 0;
+    count.textContent = ng + ' 个分组 · ' + ni + ' 个条目';
+    empty.hidden = (ng + ni) > 0;
+    empty.textContent = '没找到。换个词，分组名和条目名一起搜。';
+    /* 只命中分组名时，在分组段下面说清楚为什么条目是空的 */
+    var note = document.getElementById('gsnote');
+    note.hidden = !(ng > 0 && ni === 0);
+    note.textContent = '命中的是分组名，所以只出分组；点进去看这一组。';
+  }
+
+  q.addEventListener('input', filter);
+  clear.addEventListener('click', function () { q.value = ''; q.focus(); filter(); });
+  filter();
+})();
+</script>
+</body>
+</html>

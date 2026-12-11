@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>排错清单</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg:#0F1013; --card:#191B1F; --chip:#23262B;
+    --ink:#EDEEF0; --muted:#9AA1AC; --faint:#6E7480;
+    --line:#2A2D33; --accent:#FF6A3D;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      color-scheme: light;
+      --bg:#F1F2F4; --card:#FFFFFF; --chip:#EDEEF1;
+      --ink:#17181C; --muted:#5C6270; --faint:#878D99;
+      --line:#DFDFE2; --accent:#B33A12;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; padding: 26px 20px 44px;
+    background: var(--bg); color: var(--ink);
+    font-size: 16px; line-height: 1.65; letter-spacing: .005em;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  }
+  main { max-width: 34em; margin: 0 auto; }
+  .eyebrow { margin: 0 0 10px; font-size: 15px; color: var(--faint); letter-spacing: .04em; }
+  h1 { margin: 0 0 12px; font-size: 26px; line-height: 1.28; letter-spacing: -.012em; }
+  .lead { margin: 0 0 10px; color: var(--muted); }
+  h2 { margin: 32px 0 12px; font-size: 17px; line-height: 1.4; }
+  h2 .n { color: var(--accent); margin-right: 8px; font-variant-numeric: tabular-nums; font-size: 15px; }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 14px; padding-left: 20px; }
+  li { margin: 0 0 7px; padding-left: 2px; }
+  li::marker { color: var(--faint); }
+  .case { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 12px; padding: 14px 16px 2px; margin: 0 0 12px; }
+  .case p { margin: 0 0 10px; color: var(--muted); }
+  .case .sym { color: var(--ink); font-weight: 650; }
+  .case strong { color: var(--ink); font-weight: 650; }
+  .k { font-weight: 650; }
+  code { background: var(--chip); border-radius: 6px; padding: 1px 6px; font-size: 15px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; }
+  a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .foot { margin: 38px 0 0; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 20px; font-size: 15px; }
+  .foot a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
+  @media (max-width: 400px) {
+    body { padding: 22px 16px 40px; }
+    h1 { font-size: 23px; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="eyebrow">内置说明 · 04</p>
+<h1>排错清单</h1>
+<p class="lead">按现象查，每条都是「先查什么 → 怎么处理」。大部分三步之内能定位。都试过还不行，最后一节是环境自检。</p>
+
+<h2><span class="n">1</span>打开是白的，顶栏有标题</h2>
+<div class="case">
+  <p class="sym">先查</p>
+  <p>首页那一行的小字：<code>index.html · N 个页面</code>，还是「没有首页」。再看日志最后几十行有没有 <code>REQ</code>、<code>MISS</code>、<code>ERR</code>。</p>
+  <p class="sym">处理</p>
+  <p><strong>「没有首页」</strong>　导错了层级。重导有 <code>index.html</code> 的那一层。</p>
+  <p><strong>有首页，但没有 REQ</strong>　页面根本没发起请求，多半是首页文件本身是空的或者只有脚本。</p>
+  <p><strong>有 REQ，还是一片白</strong>　正文是脚本渲染出来的，脚本又在外网。这份网页在这里跑不起来，换一份不依赖 CDN 的，或者把脚本和样式一起改成本地相对路径。</p>
+</div>
+
+<h2><span class="n">2</span>只有字，没有排版</h2>
+<div class="case">
+  <p class="sym">先查</p>
+  <p>日志里那个 <code>.css</code> 文件名：有没有 <code>REQ</code>，后面有没有跟着 <code>MISS</code>。页面里 <code>&lt;link&gt;</code> 的 <code>href</code> 是相对路径还是 <code>https://</code>、<code>/</code> 开头。</p>
+  <p class="sym">处理</p>
+  <p><strong>有 REQ 有 MISS</strong>　CSS 没导进来。把整个文件夹重导一次（不要只选 html）。</p>
+  <p><strong>只有 MISS 没有 REQ</strong>　路径指错了：写成绝对路径、或者 <code>../</code> 跳到了站点外面。改成站内的相对路径。</p>
+  <p><strong>href 是 https://</strong>　CDN 上的样式，拿不到。要么去掉它只用自己的样式，要么把文件下载下来放进站点目录再引用。</p>
+</div>
+
+<h2><span class="n">3</span>图片是空框或者裂图</h2>
+<div class="case">
+  <p class="sym">先查</p>
+  <p>日志 <code>MISS</code> 行里的文件名和它前面的路径；图片后缀是什么。</p>
+  <p class="sym">处理</p>
+  <p><strong>MISS 指向图片</strong>　图片没进导入的那一份，重导整个文件夹。</p>
+  <p><strong>后缀是 avif 或 heic</strong>　App 只认 png、jpg／jpeg、gif、webp、svg、ico，其它格式会被当成普通文件，显示不出来。转成 png 或 jpg。</p>
+  <p><strong>图是 CSS 背景</strong>　路径相对的是那个 css 文件的位置，不是 html。按 css 所在目录核对一遍。</p>
+</div>
+
+<h2><span class="n">4</span>点站内链接，跳到「没能打开这一页」</h2>
+<div class="case">
+  <p class="sym">先查</p>
+  <p>错误页上写的错误码，和日志里对应的那一条 <code>MISS</code>／<code>ERR</code>。</p>
+  <p class="sym">处理</p>
+  <p><strong>「文件没找到」</strong>　链接指向的文件不在导入的那一份里。补导，或者改链接。</p>
+  <p><strong>链接里的文件名对不上</strong>　大小写、扩展名（<code>.html</code> 写成 <code>.htm</code>）、空格被编码成 <code>%20</code>，都会导致找不到。</p>
+  <p><strong>链接里是 <code>../</code> 跳出了站点根</strong>　会直接被拦住，表现为打不开。把文件挪进站点目录，改成站内路径。</p>
+  <p><strong>「内核进程被系统回收」</strong>　系统内存不够把渲染进程回收了。重开这个页面，或者退出重进 App。</p>
+</div>
+
+<h2><span class="n">5</span>点外链，卡一下然后错误页</h2>
+<div class="case">
+  <p class="sym">先查</p>
+  <p>链接是不是 <code>http://</code>、<code>https://</code> 开头；阅读页顶部状态条是不是还写着「此页未允许联网」。</p>
+  <p class="sym">处理</p>
+  <p><strong>状态条还写着未允许</strong>　点一下允许这一页，再点链接；设置里的「允许网页联网」总开关也得开着。</p>
+  <p><strong>已经允许还是失败</strong>　目标站点自己打不开、证书有问题，或者它不让 WebView 打开。用浏览器打开原网页更稳。</p>
+  <p>没允许联网时外链必然失败，错误页是在如实告诉你连不上。要稳定打开外链，别指望 App 里一定能成，交给浏览器。</p>
+</div>
+
+<h2><span class="n">6</span>页面里的数据取不到</h2>
+<div class="case">
+  <p class="sym">先查</p>
+  <p>阅读页顶部状态条；设置 → 网页 → 「允许网页联网」；手机本身的网络。</p>
+  <p class="sym">处理</p>
+  <p><strong>状态条还写着「此页未允许联网」</strong>　点一下，再回页面重新取一次。总开关关着，点了也发不出请求。</p>
+  <p><strong>两层都开了还是没数据</strong>　多半是接口挂了或不允许跨源。页面一般会写「没取到，可能是断网或接口挂了」；用 <code>LocalNet</code> 的页面，没允许时只会收到 <code>{"error":"NET_DISABLED"}</code>。</p>
+  <p><strong>想看更细的</strong>　日志里 <code>[网页]</code> 开头的行是网页自己的报错，<code>REQ</code> 能看出请求有没有真的发出去。</p>
+</div>
+
+<h2><span class="n">7</span>桌面图标点不开，或者干脆没加上</h2>
+<div class="case">
+  <p class="sym">先查</p>
+  <p>桌面上有没有多出那个图标；点的时候系统有没有问一次「要添加吗？」；同一页在 App 里能不能正常打开。</p>
+  <p class="sym">处理</p>
+  <p><strong>系统没问「要添加吗」</strong>　这个桌面不支持直接放，App 会提示「这个桌面不支持直接放，可以加到桌面上的浏览器里打开」。换系统自带桌面再试，或者把那一页在浏览器里打开再加。</p>
+  <p><strong>加上了，点开却不对</strong>　图标只是入口，页面还在 App 里。先回 App 打开这一页确认没问题，再点桌面图标；同一页重新放一次会更新原来那个。</p>
+  <p><strong>图标突然不见了</strong>　卸载 App 会一起消失，部分桌面的「清理」也会清掉。回阅读页「⋯」→ 放到桌面，重新放一次。</p>
+</div>
+
+<h2><span class="n">8</span>分组乱了：条目跑错组、整组不见了</h2>
+<div class="case">
+  <p class="sym">先查</p>
+  <p>那一行现在在哪个组；首页卡片右下角「⋯」里是不是点过隐藏；底部「分组」→「管理分组」里这个组还在不在。</p>
+  <p class="sym">处理</p>
+  <p><strong>条目在别的组</strong>　长按 →「移动到分组…」挪回去。导入时落在哪个组，只影响那一次。</p>
+  <p><strong>整组不见了</strong>　「管理分组」里还在，就是被「隐藏这一组」藏了；不在，就是解散了，里面的条目回到「未分组」。</p>
+  <p><strong>首页没看到组卡片</strong>　往下滚。「示例」永远第一，置顶组跟在后面，其余组排在再后面。</p>
+  <p><strong>某一条怎么都找不到</strong>　可能被「隐藏这一条」藏了：设置 → 网页 →「恢复隐藏的页面」里找。</p>
+</div>
+
+<h2><span class="n">9</span>点了完全没反应</h2>
+<div class="case">
+  <p class="sym">先查</p>
+  <p>链接是不是带 <code>target="_blank"</code>，或者 <code>href="#"</code>、<code>javascript:</code> 这类占位。日志里有没有新的一行 <code>REQ</code>。</p>
+  <p class="sym">处理</p>
+  <p><strong>没有新的 REQ</strong>　点击没被当成跳转。新窗口类链接 App 不处理，属于网页写法问题，在 App 里解决不了；占位链接要靠网页自己的脚本，脚本不跑就没反应。</p>
+  <p><strong>有 REQ 但页面没变</strong>　脚本报错了，去日志里找 <code>[网页]</code> 开头的行，那是网页 console 的输出。</p>
+</div>
+
+<h2><span class="n">10</span>导入失败，或者导入完列表里没有</h2>
+<div class="case">
+  <p class="sym">先查</p>
+  <p>提示原文是什么。换一个位置（比如「文档」而不是「下载」）再导一次。</p>
+  <p class="sym">处理</p>
+  <p><strong>「这个文件夹里没有可读的文件」</strong>　系统把那个目录挡住了，或者里面真的没有能读的文件。换位置、换文件夹。</p>
+  <p><strong>「正在导入，等这一次弄完」</strong>　上一次还没结束，等它。不要连点。</p>
+  <p><strong>说导入好了，列表没动</strong>　退出首页再进一次，列表在回到前台时会重读。单个文件记得去「未分组」或「我导入的」组里找。</p>
+  <p><strong>一直没有</strong>　设置 → 开发者选项 → 环境自检，看「私有目录读写」和「站点索引」。</p>
+</div>
+
+<h2><span class="n">11</span>字太小，或者排版挤成一团</h2>
+<div class="case">
+  <p class="sym">先查</p>
+  <p>这份网页是不是给电脑宽屏写的：正文一行很长、旁边还有侧栏，缩到手机上必然挤。</p>
+  <p class="sym">处理</p>
+  <p><strong>只是字小</strong>　设置 → 网页 → 打开「允许双指缩放网页」，两指放大。</p>
+  <p><strong>怎么放大都乱</strong>　页面没有为窄屏写样式，这个在 App 这边没法修。设置里的「字号」只放大 App 自己的界面，不改网页里的字。</p>
+  <p><strong>能横向拖动</strong>　页面里有写死宽度的元素。属于网页本身的问题。</p>
+</div>
+
+<h2><span class="n">12</span>翻几页之后变慢，或者闪退</h2>
+<div class="case">
+  <p class="sym">先查</p>
+  <p>日志里有没有「渲染进程没了」，后面会注明是崩溃还是被系统回收。</p>
+  <p class="sym">处理</p>
+  <p><strong>被回收</strong>　系统内存紧张。退出阅读页再进会重新加载；大图、超长页面尽量别连着翻。</p>
+  <p><strong>崩溃</strong>　重开 App 就行。同一个页面每次都崩，那多半是页面里的脚本或样式把它拖垮了，可以先确认是不是那一页。</p>
+  <p><strong>一开 App 就闪退</strong>　重开一次；还不行，去开发者选项看日志最后一段 <code>CRASH</code>，或者导出日志给别人看。</p>
+</div>
+
+<h2><span class="n">13</span>环境自检（最后一招）</h2>
+<p>设置 → 关于 → 连点「版本」7 次 → 开发者选项 → 环境自检。进去自动跑一遍，八项：</p>
+<div class="case">
+  <p><span class="k">资源可读</span>　六篇内置页面在不在安装包里。FAIL 说明安装包不完整，重装。</p>
+  <p><span class="k">WebView 内核</span>　系统的 WebView 能不能用。FAIL 去系统设置里看看 Android System WebView 是不是被停用或卸载了。</p>
+  <p><span class="k">私有目录读写</span>　能不能往 <code>files/site</code> 写。FAIL 通常是存储满了，或者目录坏了。</p>
+  <p><span class="k">日志持久化</span>　写一行日志能不能落盘。FAIL 同上，目录不可写。</p>
+  <p><span class="k">配置持久化</span>　主题、缩放写进去能不能读回。FAIL 说明设置那张表坏了，恢复出厂可以重建。</p>
+  <p><span class="k">站点索引</span>　站点和文件列表能不能解析。FAIL 一般是某一行的目录坏了，左滑隐藏后重新导入。</p>
+  <p><span class="k">存储访问授权</span>　之前授权的目录还在不在。SKIP 是正常的（还没授权过）；FAIL 说明授权被系统回收了，重导时会再问一次。</p>
+  <p><span class="k">本地请求拦截</span>　阅读页组件在不在。FAIL 说明安装包不完整，重装。</p>
+</div>
+<p>全 PASS 还是打不开，那就不是环境问题，回到上面按现象查——问题在网页本身。</p>
+<p>日志在设置 → 开发者选项里能导出，存到 <code>手机存储/Download/LocalHttp/</code>。找人看之前先导出，比截屏有用。</p>
+
+<div class="foot">
+  <a href="../guide/index.html">← 返回使用说明</a>
+  <a href="../faq/index.html">上一篇：常见问题</a>
+  <a href="../net-demo/index.html">下一篇：联网示例 →</a>
+</div>
+
+</main>
+</body>
+</html>

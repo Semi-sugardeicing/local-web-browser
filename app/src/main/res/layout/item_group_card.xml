@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="6dp"
+    android:background="@drawable/bg_card"
+    android:minHeight="112dp"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <!-- 组名一行：只读小标 + 可选图标 + 组名 + 置顶 📌（不压组名，跟在名字后面） -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <!-- 示例组的「只读」小标；普通分组 GONE -->
+        <TextView
+            android:id="@+id/gBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:text="只读"
+            android:textColor="#D9FFFFFF"
+            android:textSize="10.5sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/gIcon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/gName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="#EDEEF0"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <!-- 置顶的分组：名字后面一个小 📌。12sp，别压组名（名字 ellipsize 收在它前面） -->
+        <TextView
+            android:id="@+id/gPin"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text="📌"
+            android:textSize="12sp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/gCount"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="#9AA1AC"
+        android:textSize="12.5sp" />
+
+    <!-- 最近一条 + 右下角「⋯」（点它 = 以前的长按菜单；长按卡片仍然有效） -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/gRecent"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="#9AA1AC"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/gMore"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="4dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="这一组的操作"
+            android:gravity="center"
+            android:text="⋯"
+            android:textColor="#D9FFFFFF"
+            android:textSize="18sp" />
+    </LinearLayout>
+</LinearLayout>

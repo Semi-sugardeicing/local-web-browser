@@ -243,7 +243,7 @@ public final class FileStore {
                     } else {
                         o.put("size", f.length());
                         String p = relPath.isEmpty() ? f.getName() : relPath + "/" + f.getName();
-                        o.put("url", "fs/" + site + "/" + p.replace(" ", "%20"));
+                        o.put("url", "site/" + site + "/" + p.replace(" ", "%20"));
                         o.put("index", f.getName().toLowerCase().endsWith(".html"));
                         files.put(o);
                     }

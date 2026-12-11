@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>常见问题</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg:#0F1013; --card:#191B1F; --chip:#23262B;
+    --ink:#EDEEF0; --muted:#9AA1AC; --faint:#6E7480;
+    --line:#2A2D33; --accent:#FF6A3D;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      color-scheme: light;
+      --bg:#F1F2F4; --card:#FFFFFF; --chip:#EDEEF1;
+      --ink:#17181C; --muted:#5C6270; --faint:#878D99;
+      --line:#DFDFE2; --accent:#B33A12;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; padding: 26px 20px 44px;
+    background: var(--bg); color: var(--ink);
+    font-size: 16px; line-height: 1.65; letter-spacing: .005em;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  }
+  main { max-width: 34em; margin: 0 auto; }
+  .eyebrow { margin: 0 0 10px; font-size: 15px; color: var(--faint); letter-spacing: .04em; }
+  h1 { margin: 0 0 12px; font-size: 26px; line-height: 1.28; letter-spacing: -.012em; }
+  .lead { margin: 0 0 10px; color: var(--muted); }
+  h2 { margin: 32px 0 12px; font-size: 17px; line-height: 1.4; }
+  h2 .n { color: var(--accent); margin-right: 8px; font-variant-numeric: tabular-nums; font-size: 15px; }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 14px; padding-left: 20px; }
+  li { margin: 0 0 7px; padding-left: 2px; }
+  li::marker { color: var(--faint); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 4px; margin: 12px 0 16px; }
+  .card > :last-child { margin-bottom: 12px; }
+  .card ul, .card ol { margin-bottom: 12px; }
+  .k { font-weight: 650; }
+  code { background: var(--chip); border-radius: 6px; padding: 1px 6px; font-size: 15px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; }
+  a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .foot { margin: 38px 0 0; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 20px; font-size: 15px; }
+  .foot a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
+  @media (max-width: 400px) {
+    body { padding: 22px 16px 40px; }
+    h1 { font-size: 23px; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="eyebrow">内置说明 · 03</p>
+<h1>常见问题</h1>
+<p class="lead">导入、打开、分组、联网，最常撞上的十二个问题。能自己动手解决的，这里给方向；要一步步查的，看《排错清单》。</p>
+
+<h2><span class="n">1</span>打开是白的，什么都没有</h2>
+<p>先看首页那一行的小字：是「index.html · N 个页面」，还是「没有首页」。</p>
+<ul>
+  <li><span class="k">写着「没有首页」</span>　导错了层级，那个文件夹里没有 html。重导有 <code>index.html</code> 的那一层。</li>
+  <li><span class="k">有首页，但打开是白的</span>　多半是页面靠外网脚本渲染，脚本没跑起来，骨架就是空的。看日志里有没有一堆 <code>MISS</code>。</li>
+  <li><span class="k">点击时提示「这个站点里没有页面文件」</span>　同一个原因，文件里确实没有 html。</li>
+</ul>
+<p>更细的分支在《排错清单》第 1 条。</p>
+
+<h2><span class="n">2</span>有字，没样式</h2>
+<p>样式表没加载到。常见三种原因：CSS 写在 CDN 上（这一页没允许联网时取不到）；路径写成绝对路径或 <code>file:///</code>（被拦）；文件在子文件夹里，但导入时只选了 html 那一层。</p>
+<p>快速判断：在日志里找那个 <code>.css</code> 文件名。<code>REQ</code> 有、紧接着 <code>MISS</code>，就是文件没导入；连 <code>REQ</code> 都没有，就是路径根本没指对。</p>
+
+<h2><span class="n">3</span>图片不出来</h2>
+<p>按顺序查三件事：</p>
+<ol>
+  <li>图片在不在导入的那一份里——整个文件夹导的，还是只导了 html。</li>
+  <li>格式认不认识。png、jpg／jpeg、gif、webp、svg、ico 都按图片给；avif、heic 这类不在支持列表里，会被当成普通文件，显示不出来。换成 png 或 jpg 最稳。</li>
+  <li>如果是 CSS 里的背景图：相对路径是相对那个 css 文件的位置算的，不是相对 html。挪过目录就会整片空。</li>
+</ol>
+
+<h2><span class="n">4</span>点了链接没反应</h2>
+<ul>
+  <li><code>http://</code>、<code>https://</code> 开头的外链：没允许联网时会跳到错误页；允许之后也只是尝试打开，能不能成看目标站点。看着像卡了一下，其实是请求失败了。</li>
+  <li>带 <code>target="_blank"</code> 的链接：App 没有处理新窗口，点了就什么都不发生，也不会报错。</li>
+  <li>站内相对链接：应该能跳。没反应或跳到错误页，多半是那个文件没导进来，日志里会有一条 <code>MISS</code>。</li>
+  <li><code>href="#"</code> 这类占位链接：本来就是网页写着自己那点脚本用的，脚本不跑，点了自然没反应。</li>
+</ul>
+
+<h2><span class="n">5</span>导入成功了，列表里没有</h2>
+<ul>
+  <li>看提示原文。说「导入好了」「已导入 X」但列表没动，退出首页再进一次（回到前台会重新读一遍列表）。</li>
+  <li>文件夹里一个可读文件都没有时，App 会清掉刚建好的空目录，并提示「这个文件夹里没有可读的文件」——部分系统会把下载目录挡在外面，换个位置再试。</li>
+  <li>导的是单个文件：它在「未分组」或「我导入的」组里，往下翻。</li>
+  <li>还是看不到：设置 → 开发者选项 → 环境自检，看「私有目录读写」和「站点索引」这两项。</li>
+</ul>
+
+<h2><span class="n">6</span>内置页不能移除，是 bug 吗</h2>
+<p>不是。内置说明书装在安装包的 <code>assets</code> 里，不在你的私有目录。代码遇到这几行会直接拦下来，不去动安装包里的文件。它们不占你的空间，卸载重装、恢复出厂都还在。真要换成自己的内容，当一个普通站点导进来就行。</p>
+<p>不能移除不代表藏不了：长按那一行 →「隐藏这一条」，首页就不显示它，文件不动；设置 → 网页 →「恢复隐藏的页面」能找回来。</p>
+
+<h2><span class="n">7</span>能不能上网</h2>
+<p>默认不能，和以前一样。App 现在有网络权限，但开关默认关着；要联网得同时过两层：</p>
+<ul>
+  <li>总开关：设置 → 网页 → 「允许网页联网」。</li>
+  <li>按页允许：阅读页顶部状态条写着「此页未允许联网 · 点一下允许」时，点一下才放行这一页。</li>
+</ul>
+<p>为什么默认关：导入的网页大多是从别处搬来的，不该因为被打开一次就替它向外面发请求。没允许的页面里，在线字体、CDN、接口仍然全是坏的；允许之后，页面才能 <code>fetch</code> 真实的 https 来源，或者用 <code>window.LocalNet.fetchJson</code> 让 App 代取一次 JSON。</p>
+<p>联网之后 App 仍然不上传本地文件、不建账号、不做统计。除了你允许的页面，App 自己只在点「检查更新」时访问 GitHub。</p>
+
+<h2><span class="n">8</span>页面取不到数据，先看哪里</h2>
+<ol>
+  <li>阅读页顶部状态条：还写着「此页未允许联网」就点一下。</li>
+  <li>设置 → 网页 → 「允许网页联网」的总开关开没开。</li>
+  <li>手机本身有没有网：飞行模式、断网、系统限制后台网络。</li>
+</ol>
+<p>三处都正常还失败，多半是接口自己挂了，或者页面拿不到跨源许可。页面通常会提示「没取到，可能是断网或接口挂了」；三种结果的完整文案在《联网示例》里。</p>
+
+<h2><span class="n">9</span>怎么把一页放到桌面</h2>
+<p>阅读页顶栏「⋯」→ 放到桌面，或者进组后长按条目 → 放到桌面。弹层里改名字、挑一个 emoji、选背景色，点「放到桌面」后系统会问一次「要添加吗？」，同意就加上了。</p>
+<p>图标点开直接进那一页，不是首页；同一页重复放会更新原来那个，不会叠一堆。少数定制桌面不支持直接放，提示「这个桌面不支持直接放，可以加到桌面上的浏览器里打开」——这是不支持，不是坏了。卸了 App，桌面图标会一起消失。</p>
+<p>组里那一条行尾会出现一个很小的 ⤴，表示这一页已经放到桌面了。</p>
+
+<h2><span class="n">10</span>分组是怎么回事</h2>
+<p>首页按组排：示例、我导入的、自定义分组、未分组，示例永远第一。底部「分组」打开「管理分组」，能新建、改名、解散；长按条目 →「移动到分组…」把它挪走。隐藏只在本 App 里藏起来，不会动你手机上的文件。</p>
+<p>首页是分组卡片，点卡片进组；空分组在首页不占位置。解散自定义组后，里面的条目回到「未分组」。不想要某一条：长按 →「隐藏这一条」，设置 → 网页 →「恢复隐藏的页面」能找回来。</p>
+
+<h2><span class="n">11</span>数据存在哪</h2>
+<ul>
+  <li>导入的文件：App 私有目录的 <code>files/site</code>（每个文件夹一个子目录，名字带时间戳）和 <code>files/imported</code>（单独导入的文件）。</li>
+  <li>设置：一张 SharedPreferences 表，存主题、网页缩放、字号、左滑开关、开发者开关。</li>
+  <li>日志：同一目录下的 <code>app.log</code>。</li>
+</ul>
+<p>这些都在应用沙盒里，别的 App 和系统文件管理器看不到，所以也不需要你给存储权限。想拿出来，只有日志有「导出」这一条路。</p>
+
+<h2><span class="n">12</span>卸载会怎样</h2>
+<p>全没了。私有目录跟着 App 一起清掉，设置、日志、导入的文件一个不剩，而且没有备份——安装清单里明确关了 <code>allowBackup</code>，系统备份和换机迁移都不会带走。</p>
+<p>内置的那几页不受影响，重装就有。想留证据：卸载前先在开发者选项里导出日志；导入的文件本身，得从原始来源重新导一次。</p>
+
+<div class="foot">
+  <a href="../guide/index.html">← 返回使用说明</a>
+  <a href="../rules-use/index.html">上一篇：使用守则</a>
+  <a href="../troubleshoot/index.html">下一篇：排错清单 →</a>
+</div>
+
+</main>
+</body>
+</html>

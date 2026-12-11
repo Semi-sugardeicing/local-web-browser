@@ -2,22 +2,23 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:gravity="center_vertical"
     android:background="@drawable/bg_card"
-    android:paddingStart="16dp"
-    android:paddingEnd="12dp"
-    android:paddingTop="14dp"
-    android:paddingBottom="14dp"
+    android:gravity="center_vertical"
     android:layout_marginBottom="10dp"
-    android:minHeight="72dp">
+    android:minHeight="72dp"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingTop="14dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="14dp">
 
+    <!-- 左边 3dp 竖条：站点有、文件没有 -->
     <View
         android:id="@+id/bar"
         android:layout_width="3dp"
-        android:layout_height="30dp"
-        android:layout_marginEnd="14dp"
-        android:background="@color/accent" />
+        android:layout_height="32dp"
+        android:layout_marginEnd="12dp"
+        android:background="#FF6A3D" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -29,29 +30,50 @@
             android:id="@+id/name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/ink"
-            android:textSize="16sp"
-            android:textStyle="bold"
+            android:ellipsize="end"
             android:maxLines="1"
-            android:ellipsize="end" />
+            android:textColor="#EDEEF0"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/meta"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:textColor="@color/muted"
-            android:textSize="12.5sp"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
             android:maxLines="1"
-            android:ellipsize="end" />
+            android:textColor="#9AA1AC"
+            android:textSize="12.5sp" />
     </LinearLayout>
+
+    <!-- 置顶的条目：行尾一个 📌（12sp），排在「⤴」前面 -->
+    <TextView
+        android:id="@+id/pinmark"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:text="📌"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <!-- 这一页已经放到桌面（拿得到系统固定列表时才显示） -->
+    <TextView
+        android:id="@+id/pinned"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:text="⤴"
+        android:textColor="#6E7480"
+        android:textSize="13sp"
+        android:visibility="gone" />
 
     <TextView
         android:id="@+id/go"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:paddingStart="12dp"
+        android:layout_marginStart="6dp"
         android:text="›"
-        android:textColor="@color/faint"
+        android:textColor="#6E7480"
         android:textSize="20sp" />
 </LinearLayout>

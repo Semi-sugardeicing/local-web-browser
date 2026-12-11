@@ -1,7 +1,6 @@
 package com.sugardeicing.localserver;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.LinearLayout;
@@ -15,6 +14,7 @@ public class DevActivity extends Activity {
         super.onCreate(b);
         Logger.init(this);
         Ui.statusBar(this);
+        Ui.navBar(this);
         final Activity a = this;
         LinearLayout c = Ui.scaffold(this, "开发者选项", this::finish);
 
@@ -28,18 +28,18 @@ public class DevActivity extends Activity {
         LinearLayout c2 = Ui.card(a, c);
         Ui.row(a, c2, "环境自检", "8 项，启动时自动执行一次", "›",
                 v -> startActivity(new Intent(a, SelfCheckActivity.class)));
+        Ui.row(a, c2, "联网压测", "连点压测 LocalNet 有界线程池，观察 BUSY / 回调 / 丢弃", "›",
+                v -> startActivity(ReaderActivity.intent(a, "asset/builtin/netstress/index.html", "联网压测")));
         Ui.row(a, c2, "导出日志", "写入系统下载目录 LocalHttp/", "›", v -> {
             String p = Logger.exportToPublic(a);
             Toast.makeText(a, p == null ? "导出失败，先看日志" : "已导出：" + p, Toast.LENGTH_LONG).show();
         });
         Ui.row(a, c2, "清空日志", "只清日志，不影响导入的文件", "›", v ->
-                new AlertDialog.Builder(a).setTitle("清空日志")
-                        .setMessage("日志会被全部清掉，导出过的文件不受影响。")
-                        .setPositiveButton("清空", (d, w) -> {
+                Ui.confirm(a, "清空日志", "日志会被全部清掉，导出过的文件不受影响。",
+                        "清空", () -> {
                             Logger.clear();
                             Toast.makeText(a, "已清空", Toast.LENGTH_SHORT).show();
-                        })
-                        .setNegativeButton("取消", null).show());
+                        }).show());
 
         Ui.head(a, c, "危险操作");
         LinearLayout c3 = Ui.card(a, c);
@@ -49,9 +49,9 @@ public class DevActivity extends Activity {
             finish();
         });
         Ui.row(a, c3, "恢复出厂", "清除导入的文件、授权、设置与日志", "›", v ->
-                new AlertDialog.Builder(a).setTitle("恢复出厂")
-                        .setMessage("清除导入的文件、存储授权、设置与日志，回到初次安装的状态。此操作不可撤销。")
-                        .setPositiveButton("清除", (d, w) -> {
+                Ui.confirm(a, "恢复出厂",
+                        "清除导入的文件、存储授权、设置与日志，回到初次安装的状态。此操作不可撤销。",
+                        "清除", () -> {
                             try {
                                 FileStore.wipe(a);
                                 Prefs.clear(a);
@@ -62,8 +62,7 @@ public class DevActivity extends Activity {
                                 Logger.log("恢复出厂失败：" + t);
                                 Toast.makeText(a, "清除失败，请查看日志", Toast.LENGTH_SHORT).show();
                             }
-                        })
-                        .setNegativeButton("取消", null).show());
+                        }).show());
 
         Ui.hint(a, c, "以上均为试验功能，可能不稳定，不影响本地网页浏览。");
     }

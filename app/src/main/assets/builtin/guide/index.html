@@ -1,42 +1,208 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>使用说明</title>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用说明 · 图文版</title>
 <style>
-  :root { color-scheme: dark; }
-  body { margin:0; padding:24px 20px 40px; background:#0F1013; color:#EDEEF0;
-    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; font-size:16px; line-height:1.75; }
-  h1 { font-size:24px; margin:0 0 6px; letter-spacing:-.01em; }
-  h2 { font-size:16px; margin:26px 0 10px; color:#EDEEF0; }
-  p { margin:0 0 12px; color:#9AA1AC; }
-  ol { margin:0; padding-left:20px; color:#9AA1AC; }
-  li { margin-bottom:8px; }
-  .card { background:#191B1F; border-radius:14px; padding:16px 18px; margin:12px 0 0; }
-  code { background:#23262B; padding:1px 6px; border-radius:6px; font-size:14px; color:#EDEEF0; }
-  .k { color:#FF6A3D; font-weight:600; }
-  a { color:#FF6A3D; }
-</style></head><body>
+  :root {
+    color-scheme: dark;
+    --bg:#0F1013; --card:#191B1F; --chip:#23262B;
+    --ink:#EDEEF0; --muted:#9AA1AC; --faint:#6E7480;
+    --line:#2A2D33; --accent:#FF6A3D; --on-accent:#180C05;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      color-scheme: light;
+      --bg:#F1F2F4; --card:#FFFFFF; --chip:#EDEEF1;
+      --ink:#17181C; --muted:#5C6270; --faint:#878D99;
+      --line:#DFDFE2; --accent:#F0562A; --on-accent:#FFFFFF;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; padding: 26px 20px 44px;
+    background: var(--bg); color: var(--ink);
+    font-size: 16px; line-height: 1.65; letter-spacing: .005em;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  }
+  main { max-width: 34em; margin: 0 auto; }
+  h1 { margin: 0 0 12px; font-size: 26px; line-height: 1.28; }
+  h2 { margin: 34px 0 14px; font-size: 17px; line-height: 1.4; }
+  h2 .n { color: var(--accent); margin-right: 8px; font-variant-numeric: tabular-nums; }
+  p { margin: 0 0 12px; }
+  a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  code { background: var(--chip); border-radius: 5px; padding: 1px 5px; font-size: 13px; word-break: break-all; }
+
+  /* 图文步骤：图片缩小放左，说明放右，SVG 引线从框指向说明 */
+  .step { display: flex; align-items: stretch; gap: 14px; margin: 18px 0 30px; }
+  .step > .shot {
+    position: relative; flex: 0 0 52%; margin: 0;
+    border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    background: var(--card); line-height: 0;
+  }
+  .shot img { display: block; width: 100%; height: auto; }
+  /* 覆盖在图片上的引线层：viewBox 用截图像素 600x994，preserveAspectRatio=none 让坐标随缩放对齐 */
+  .lead { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .lead .line { fill: none; stroke: var(--muted); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+  .lead .dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2.5; paint-order: stroke; }
+  .notes { flex: 1; position: relative; }
+  .notes .note { position: absolute; left: 0; right: 0; top: var(--by); transform: translateY(-0.5em); font-size: 13px; line-height: 1.35; }
+  /* 每条说明前的一小段横线，接住从图片出来的引线 */
+  .notes .note::before { content: ""; position: absolute; left: -14px; top: 0.55em; width: 14px; border-top: 1.6px solid var(--muted); }
+  .notes .note b { display: inline; font-weight: 650; }
+  .notes .note span { color: var(--muted); }
+  /* 极窄屏（<340px）才图上文下：引线改成从框往下指，说明回到正常文档流 */
+  @media (max-width: 340px) {
+    .step { flex-direction: column; gap: 12px; }
+    .step > .shot { flex: none; width: 88%; margin: 0 auto; }
+    .notes { width: 88%; margin: 0 auto; }
+    .notes .note { position: static; transform: none; margin: 0 0 12px; }
+    .notes .note::before { display: none; }
+    .lead .line.wide { display: none; }
+    .lead .line.down { display: block !important; }
+  }
+
+  /* 其他区块 */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 12px 0 16px; }
+  .k { font-weight: 650; }
+  .toc { list-style: none; margin: 0 0 8px; padding: 0; }
+  .toc li { margin: 0 0 10px; }
+  .toc a { display: block; text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .toc b { display: block; font-size: 16px; }
+  .toc span { display: block; color: var(--muted); font-size: 15px; margin-top: 4px; }
+  .toc i { color: var(--accent); font-style: normal; margin-right: 8px; font-variant-numeric: tabular-nums; }
+  .foot { margin: 38px 0 0; padding-top: 18px; border-top: 1px solid var(--line); font-size: 15px; }
+  .foot a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); }
+  @media (max-width: 400px) { body { padding: 22px 16px 40px; } h1 { font-size: 23px; } }
+</style>
+</head>
+<body>
+<main>
+
 <h1>使用说明</h1>
-<p>这一页能打开，就说明 App 认得里面的网页了。下面这几步就是在手机上翻本地网页的全部方法。</p>
 
-<h2>1. 导入一整个文件夹</h2>
-<div class="card">
-  <ol>
-    <li>回首页，点底下的「添加文件」</li>
-    <li>选「选文件夹」，找到装着网页的那一层（有 <code>index.html</code> 的那层）</li>
-    <li>系统会问你要一次权限，允许</li>
-    <li>回首页，它会出现在「站点」里，点进去就能翻</li>
-  </ol>
+<h2><span class="n">1</span>首页：三个地方最常用</h2>
+<div class="step">
+  <figure class="shot">
+    <img src="shots/01-home.png" alt="首页截图">
+    <svg class="lead" viewBox="0 0 600 994" preserveAspectRatio="none" aria-hidden="true">
+      <path class="line wide" d="M192 205 H600"/><path class="line down" d="M192 205 V994" style="display:none"/>
+      <circle class="dot" cx="192" cy="205" r="7"/>
+      <path class="line wide" d="M162 350 H600"/><path class="line down" d="M162 350 V994" style="display:none"/>
+      <circle class="dot" cx="162" cy="350" r="7"/>
+      <path class="line wide" d="M234 932 H600"/><path class="line down" d="M234 932 V994" style="display:none"/>
+      <circle class="dot" cx="234" cy="932" r="7"/>
+    </svg>
+  </figure>
+  <div class="notes">
+    <div class="note" style="--by:20.6%"><b>搜索框</b><span>搜分组名、页面名，找东西最快。</span></div>
+    <div class="note" style="--by:35.2%"><b>分组卡片</b><span>「示例」永远第一，点开就是自带的 7 篇说明。</span></div>
+    <div class="note" style="--by:93.8%"><b>＋ 添加文件</b><span>把你自己的网页导进来的入口。</span></div>
+  </div>
 </div>
-<p style="margin-top:10px">一定要整个文件夹一起进来。网页里的跳转是一条条相对路径，少一张图、少一个页面，翻到一半就白屏。</p>
 
-<h2>2. 为什么文件会复制一份进来</h2>
-<p>手机原位置的网页被系统挪走、或者相册清了，链接就断了。复制进来以后，外面怎么整理都跟它没关系。代价是占地方：网页多大就占多大。</p>
-
-<h2>3. 为什么两指放不大</h2>
-<p>很多网页没写缩放规则，双指一碰整页就跑偏，按钮点不中。所以默认锁死。要放大得去设置里开，而且只对网页内容生效，App 自己的界面永远不动。</p>
-
-<h2>4. 几点要留意的</h2>
-<div class="card">
-  <p style="margin:0"><span class="k">不联网</span>：这个 App 没有联网权限，网页里写的外链点了会交给系统浏览器。</p>
-  <p style="margin:10px 0 0"><span class="k">只读本地</span>：只会读你自己导进来的东西，不会去翻别的文件夹。</p>
-  <p style="margin:10px 0 0"><span class="k">网页的样子它不改</span>：页面长什么样就是原作者写的什么样，App 只加了上面那条返回栏。</p>
+<h2><span class="n">2</span>添加文件：选一种方式导进来</h2>
+<div class="step">
+  <figure class="shot">
+    <img src="shots/06-import.png" alt="添加文件弹窗截图">
+    <svg class="lead" viewBox="0 0 600 994" preserveAspectRatio="none" aria-hidden="true">
+      <path class="line wide" d="M300 645 H600"/><path class="line down" d="M300 645 V994" style="display:none"/>
+      <circle class="dot" cx="300" cy="645" r="7"/>
+      <path class="line wide" d="M300 724 H600"/><path class="line down" d="M300 724 V994" style="display:none"/>
+      <circle class="dot" cx="300" cy="724" r="7"/>
+      <path class="line wide" d="M300 803 H600"/><path class="line down" d="M300 803 V994" style="display:none"/>
+      <circle class="dot" cx="300" cy="803" r="7"/>
+    </svg>
+  </figure>
+  <div class="notes">
+    <div class="note" style="--by:64.9%"><b>选择文件夹</b><span>整套离线网页，最稳。</span></div>
+    <div class="note" style="--by:72.8%"><b>选择一个文件</b><span>单个 .html，图片要带全。</span></div>
+    <div class="note" style="--by:80.8%"><b>粘贴一个地址</b><span>content:// 或 file:// 路径。</span></div>
+  </div>
 </div>
-</body></html>
+<p>导进来后 App 会把内容复制进自己的私有目录，原文件删了、改名了都不影响已经导入的这一份。</p>
+
+<h2><span class="n">3</span>搜索与分组：找到并打开网页</h2>
+<div class="step">
+  <figure class="shot">
+    <img src="shots/02-search.png" alt="搜索结果截图">
+    <svg class="lead" viewBox="0 0 600 994" preserveAspectRatio="none" aria-hidden="true">
+      <path class="line wide" d="M198 208 H600"/><path class="line down" d="M198 208 V994" style="display:none"/>
+      <circle class="dot" cx="198" cy="208" r="7"/>
+      <path class="line wide" d="M198 348 H600"/><path class="line down" d="M198 348 V994" style="display:none"/>
+      <circle class="dot" cx="198" cy="348" r="7"/>
+    </svg>
+  </figure>
+  <div class="notes">
+    <div class="note" style="--by:20.9%"><b>输入关键词</b><span>比如输「Agent」，边输边筛。</span></div>
+    <div class="note" style="--by:35.0%"><b>点结果这一行</b><span>直接进阅读页。</span></div>
+  </div>
+</div>
+<div class="step">
+  <figure class="shot">
+    <img src="shots/04-group.png" alt="示例分组截图">
+    <svg class="lead" viewBox="0 0 600 994" preserveAspectRatio="none" aria-hidden="true">
+      <path class="line wide" d="M198 285 H600"/><path class="line down" d="M198 285 V994" style="display:none"/>
+      <circle class="dot" cx="198" cy="285" r="7"/>
+      <path class="line wide" d="M300 932 H600"/><path class="line down" d="M300 932 V994" style="display:none"/>
+      <circle class="dot" cx="300" cy="932" r="7"/>
+    </svg>
+  </figure>
+  <div class="notes">
+    <div class="note" style="--by:28.7%"><b>点条目打开</b><span>每条下面有小字：首页文件名 · 页面数 · 大小。</span></div>
+    <div class="note" style="--by:93.8%"><b>组内也能加文件</b><span>在组里加的新页面会自动落进这一组。</span></div>
+  </div>
+</div>
+
+<h2><span class="n">4</span>阅读页：页面长这样</h2>
+<div class="step">
+  <figure class="shot">
+    <img src="shots/05-reader.png" alt="阅读页截图">
+    <svg class="lead" viewBox="0 0 600 994" preserveAspectRatio="none" aria-hidden="true">
+      <path class="line wide" d="M300 38 H600"/><path class="line down" d="M300 38 V994" style="display:none"/>
+      <circle class="dot" cx="300" cy="38" r="7"/>
+      <path class="line wide" d="M300 390 H600"/><path class="line down" d="M300 390 V994" style="display:none"/>
+      <circle class="dot" cx="300" cy="390" r="7"/>
+    </svg>
+  </figure>
+  <div class="notes">
+    <div class="note" style="--by:3.8%"><b>标题栏</b><span>左边返回，右边「⋯」可以把这页放到桌面。</span></div>
+    <div class="note" style="--by:39.2%"><b>网页正文</b><span>亮色/暗色跟着 App 的主题走，读起来不刺眼。</span></div>
+  </div>
+</div>
+
+<h2><span class="n">5</span>设置：主题和联网开关</h2>
+<div class="step">
+  <figure class="shot">
+    <img src="shots/03-settings.png" alt="设置页截图">
+    <svg class="lead" viewBox="0 0 600 994" preserveAspectRatio="none" aria-hidden="true">
+      <path class="line wide" d="M300 177 H600"/><path class="line down" d="M300 177 V994" style="display:none"/>
+      <circle class="dot" cx="300" cy="177" r="7"/>
+      <path class="line wide" d="M300 483 H600"/><path class="line down" d="M300 483 V994" style="display:none"/>
+      <circle class="dot" cx="300" cy="483" r="7"/>
+    </svg>
+  </figure>
+  <div class="notes">
+    <div class="note" style="--by:17.8%"><b>主题</b><span>自动 / 亮色 / 暗色，网页也跟着一起换。</span></div>
+    <div class="note" style="--by:48.6%"><b>允许网页联网</b><span>总开关；关着时任何页面都发不出请求。</span></div>
+  </div>
+</div>
+<p>就算开了总开关，具体页面顶部还有一条状态条，写着「此页未允许联网」时点一下才放行——两层都开了才能联网。</p>
+
+<h2><span class="n">6</span>往下读</h2>
+<ul class="toc">
+  <li><a href="../rules-import/index.html"><i>01</i><b>导入守则</b><span>什么东西能进、怎么进、为什么有的网页进来就坏</span></a></li>
+  <li><a href="../rules-use/index.html"><i>02</i><b>使用守则</b><span>列表怎么操作、阅读页那几个按钮、设置项各管什么</span></a></li>
+  <li><a href="../faq/index.html"><i>03</i><b>常见问题</b><span>白屏、样式丢了、图片不出来、能不能上网</span></a></li>
+  <li><a href="../troubleshoot/index.html"><i>04</i><b>排错清单</b><span>按「现象 → 先查什么 → 怎么解决」一步步来</span></a></li>
+  <li><a href="../net-demo/index.html"><i>05</i><b>联网示例</b><span>按站点开关联网，按需取一次金价数据</span></a></li>
+</ul>
+<p>运行环境：Android 14（API 34）及以上。默认不联网，也不搜索、不上传、没有账号。</p>
+
+<div class="foot"><a href="../rules-import/index.html">下一篇：导入守则 →</a></div>
+
+</main>
+</body>
+</html>

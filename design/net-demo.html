@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<script data-lwb-theme-boot>
+/* _LWB_THEME_BOOT v2 主题：URL 参数优先（设计台隔离 iframe 存储不共享时的保险），其次 localStorage */
+(function () {
+  function param(k){try{return new URLSearchParams(location.search).get(k);}catch(e){return null;}}
+  var t = param('t');
+  if (t && ['light','dark','auto'].indexOf(t) >= 0) {
+    try { localStorage.setItem('lwb.theme', t); } catch (e) {}
+  } else {
+    t = 'dark';
+    try { t = localStorage.getItem('lwb.theme') || 'dark'; } catch (e) {}
+    if (['light','dark','auto'].indexOf(t) < 0) t = 'dark';
+  }
+  var sys = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
+  var eff = t === 'auto' ? ((sys && sys.matches) ? 'light' : 'dark') : t;
+  document.documentElement.dataset.theme = eff;
+  window.__lwbTheme = t;
+
+  /* 给本地 .html 跳转补主题参数，去掉旧 t 避免累加 */
+  function withTheme(u){
+    if(!/\.html(\?|#|$)/.test(u)) return u;
+    var hash='', q='';
+    var hi=u.indexOf('#'); if(hi>=0){hash=u.slice(hi);u=u.slice(0,hi);}
+    var qi=u.indexOf('?'); if(qi>=0){q=u.slice(qi+1);u=u.slice(0,qi);}
+    var parts=q.split('&').filter(function(p){return p && p.split('=')[0]!=='t';});
+    parts.push('t='+encodeURIComponent(window.__lwbTheme||t));
+    return u+'?'+parts.join('&')+hash;
+  }
+  window.__lwbWithTheme = withTheme;
+  /* 捕获阶段，早于各页自己的 data-go 点击处理器 */
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a');
+    if(!a) return;
+    ['href','data-go'].forEach(function(attr){
+      var v=a.getAttribute(attr);
+      if(v && /\.html(\?|#|$)/.test(v)) a.setAttribute(attr, withTheme(v));
+    });
+  }, true);
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>使用说明 · 本地网页浏览器</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  .web-frame{display:block;width:100%;height:100%;border:0;background:#0F1013;color-scheme:light dark}
+  /* 按站点允许联网：默认关着，点这条才放行这一页。44px 是能点准的最小高度，不挤压下面的网页 */
+  .netbar{
+    flex:none;display:flex;align-items:center;gap:8px;
+    width:100%;min-height:44px;padding:0 20px;
+    border:0;border-bottom:1px solid var(--line);
+    background:var(--card);color:var(--muted);
+    font-family:inherit;font-size:12.5px;line-height:1.3;
+    text-align:left;cursor:pointer;
+  }
+  .netbar:active{background:var(--card2)}
+  .netbar .dot{width:6px;height:6px;flex:none;border-radius:50%;background:var(--accent)}
+</style>
+</head>
+<body>
+<div class="screen screen--fixed">
+
+  <div class="safe"></div>
+
+  <div class="subtopbar">
+    <a class="back" href="home.html" aria-label="返回">‹</a>
+    <div class="t">联网示例</div>
+    <a class="act" href="net-demo.html" aria-label="重新载入">⟳</a>
+  </div>
+
+  <!-- 阅读页顶部：这一页还没允许联网时，点一下才放行。不要堆按钮 -->
+  <button class="netbar" type="button">
+    <span class="dot" aria-hidden="true"></span>
+    <span>此页允许联网 · 点一下禁止</span>
+  </button>
+
+  <!-- 这一层就是 WebView：srcdoc 里装的就是 APK 内 assets/builtin/net-demo/index.html 的原文 -->
+  <div class="web">
+    <iframe class="web-frame" title="联网示例" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;zh-CN&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;联网示例&lt;/title&gt;
+&lt;style&gt;
+  :root {
+    color-scheme: dark;
+    --bg:#0F1013; --card:#191B1F; --chip:#23262B;
+    --ink:#EDEEF0; --muted:#9AA1AC; --faint:#6E7480;
+    --line:#2A2D33; --accent:#FF6A3D; --on-accent:#180C05;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      color-scheme: light;
+      --bg:#F1F2F4; --card:#FFFFFF; --chip:#EDEDF1;
+      --ink:#17181C; --muted:#5C6270; --faint:#878D99;
+      --line:#DFDFE2; --accent:#B33A12; --on-accent:#FFFFFF;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; padding: 26px 20px 44px;
+    background: var(--bg); color: var(--ink);
+    font-size: 16px; line-height: 1.65; letter-spacing: .005em;
+    font-family: -apple-system, BlinkMacSystemFont, &quot;PingFang SC&quot;, &quot;HarmonyOS Sans SC&quot;, &quot;Noto Sans SC&quot;, &quot;Microsoft YaHei&quot;, sans-serif;
+  }
+  main { max-width: 34em; margin: 0 auto; }
+  .eyebrow { margin: 0 0 10px; font-size: 13px; color: var(--muted); letter-spacing: .04em; }
+  h1 { margin: 0 0 12px; font-size: 23px; line-height: 1.28; letter-spacing: -.012em; }
+  .lead { margin: 0 0 10px; color: var(--muted); }
+  h2 { margin: 32px 0 12px; font-size: 17px; line-height: 1.4; }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 14px; padding-left: 20px; }
+  li { margin: 0 0 7px; padding-left: 2px; }
+  li::marker { color: var(--faint); }
+  .k { font-weight: 650; }
+  code {
+    background: var(--chip); border-radius: 6px; padding: 1px 6px; font-size: 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all;
+  }
+  a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .foot { margin: 38px 0 0; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 20px; font-size: 14px; }
+  .foot a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
+
+  /* 取数面板：默认态就是离线态，不点也有内容 */
+  .demo {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px; margin: 16px 0;
+  }
+  .demo-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .tag {
+    flex: none; font-size: 12px; color: var(--accent); background: var(--chip);
+    border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px;
+  }
+  .tag.off { color: var(--muted); }
+  .src {
+    min-width: 0; text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; color: var(--muted); word-break: break-all;
+  }
+  .ask { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+  .get {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 50px; border: 0; border-radius: 12px;
+    background: var(--accent); color: var(--on-accent);
+    font-family: inherit; font-size: 16px; font-weight: 700; letter-spacing: .01em;
+    cursor: pointer; transition: opacity .16s, transform .12s;
+  }
+  .get:active { opacity: .88; transform: scale(.99); }
+  .get[disabled] { opacity: .55; }
+  .get.plain { background: var(--chip); color: var(--ink); border: 1px solid var(--line); }
+  .out {
+    margin: 14px 0 0; padding: 14px 16px; border-radius: 12px;
+    background: var(--chip); border: 1px solid var(--line);
+  }
+  .out[data-state=&quot;ok&quot;] { border-color: var(--accent); }
+  .out[data-state=&quot;disabled&quot;] { border-left: 3px solid var(--accent); }
+  .out-t { margin: 0; font-size: 14px; font-weight: 650; line-height: 1.5; }
+  .out-d { margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+  .out-meta { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; word-break: break-all; }
+  .price { display: block; margin: 6px 0 2px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .price .num { font-size: 28px; font-weight: 700; }
+  .price .unit { margin-left: 8px; font-size: 13px; color: var(--muted); font-weight: 500; }
+  .price.sub .num { font-size: 20px; }
+  .fallback { margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+  details {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 0 16px; margin: 12px 0 16px;
+  }
+  details:not([open]) &gt; *:not(summary) { display: none; }
+  summary { padding: 13px 0; cursor: pointer; font-size: 14px; font-weight: 650; }
+  pre {
+    margin: 0 0 14px; padding: 12px; overflow-x: auto; background: var(--chip);
+    border-radius: 8px; font-size: 12px; line-height: 1.55;
+  }
+  pre code {
+    padding: 0; background: none; border-radius: 0; font-size: inherit;
+    word-break: normal; white-space: pre;
+  }
+  @media (max-width: 400px) {
+    body { padding: 22px 16px 40px; }
+  }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;main&gt;
+
+&lt;p class=&quot;eyebrow&quot;&gt;内置说明 · 05&lt;/p&gt;
+&lt;h1&gt;联网示例&lt;/h1&gt;
+&lt;p class=&quot;lead&quot;&gt;这个 App 默认不联网。这一页只演示一件事：&lt;span class=&quot;k&quot;&gt;按一下，才去取一次；不按，什么都不发生&lt;/span&gt;。你可以在阅读页顶部允许这一页联网，再点下面的按钮。&lt;/p&gt;
+
+&lt;!-- 一、要联网的那一个：金价 --&gt;
+&lt;div class=&quot;demo&quot;&gt;
+  &lt;div class=&quot;demo-top&quot;&gt;
+    &lt;span class=&quot;tag&quot;&gt;联网 · 金价&lt;/span&gt;
+    &lt;span class=&quot;src&quot;&gt;api.gold-api.com · open.er-api.com&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;p class=&quot;ask&quot;&gt;点一次，取一次黄金价格（美元/盎司），再按当天汇率折成人民币/克。取不到就如实说取不到，不编数字。&lt;/p&gt;
+  &lt;button class=&quot;get&quot; id=&quot;goldBtn&quot; type=&quot;button&quot;&gt;查一次金价&lt;/button&gt;
+  &lt;div class=&quot;out&quot; id=&quot;goldOut&quot; data-state=&quot;idle&quot; aria-live=&quot;polite&quot;&gt;
+    &lt;p class=&quot;out-t&quot;&gt;还没查&lt;/p&gt;
+    &lt;p class=&quot;out-d&quot;&gt;点上面的按钮才会去取；这一页不会自己在后台连网。&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- 二、不用联网的那一个：时间 --&gt;
+&lt;div class=&quot;demo&quot;&gt;
+  &lt;div class=&quot;demo-top&quot;&gt;
+    &lt;span class=&quot;tag off&quot;&gt;不用联网 · 时间&lt;/span&gt;
+    &lt;span class=&quot;src&quot;&gt;手机自带时钟&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;p class=&quot;ask&quot;&gt;这个按钮一个请求都不发，读的是手机自己的时钟。按一下显示一次，不会自己跳秒。&lt;/p&gt;
+  &lt;button class=&quot;get plain&quot; id=&quot;timeBtn&quot; type=&quot;button&quot;&gt;看现在北京时间几点&lt;/button&gt;
+  &lt;div class=&quot;out&quot; id=&quot;timeOut&quot; data-state=&quot;idle&quot; aria-live=&quot;polite&quot;&gt;
+    &lt;p class=&quot;out-t&quot;&gt;还没看&lt;/p&gt;
+    &lt;p class=&quot;out-d&quot;&gt;这一条不需要任何权限：即使总开关关着、这一页没允许联网，也能用。&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;h2&gt;为什么是「按一下」而不是实时&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class=&quot;k&quot;&gt;省电、省流量&lt;/span&gt;：实时意味着页面一直连着网；按一下只在你要看的那一下出网。&lt;/li&gt;
+  &lt;li&gt;&lt;span class=&quot;k&quot;&gt;看得见&lt;/span&gt;：出网这件事发生在你按下去的那一刻，不是背着你偷偷跑。&lt;/li&gt;
+  &lt;li&gt;&lt;span class=&quot;k&quot;&gt;关得掉&lt;/span&gt;：不想联网，就别按，或者直接把这一页的允许关掉，页面照样能看。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2&gt;开关在哪&lt;/h2&gt;
+&lt;ol&gt;
+  &lt;li&gt;设置 → 网页 → 「允许网页联网」，这是总开关，默认关。&lt;/li&gt;
+  &lt;li&gt;回到这一页，顶部那条状态条写着「此页允许联网 · 点一下禁止」，点一下可以收回这一页的联网。&lt;/li&gt;
+  &lt;li&gt;两处都开，按钮才有机会取到数；少一处，页面会直接告诉你「这一页还没允许联网」。&lt;/li&gt;
+&lt;/ol&gt;
+
+&lt;h2&gt;数据从哪来，能信到几分&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;金价：&lt;code&gt;api.gold-api.com/price/XAU&lt;/code&gt;，返回美元/盎司和一个更新时间。&lt;/li&gt;
+  &lt;li&gt;汇率：&lt;code&gt;open.er-api.com&lt;/code&gt;，按天更新，不是实时牌价。&lt;/li&gt;
+  &lt;li&gt;折算：1 盎司 = 31.1035 克，人民币/克 = 美元价 × 汇率 ÷ 31.1035，只是换算，不含任何手续费。&lt;/li&gt;
+  &lt;li&gt;所以这里的数字&lt;span class=&quot;k&quot;&gt;只用来演示流程&lt;/span&gt;，不是报价、不是投资建议；要准确价格，去看交易所或正规行情。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2&gt;联网之后，App 也不做这些&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;不上传你导入的任何网页和文件。取数请求只带网址本身。&lt;/li&gt;
+  &lt;li&gt;不建账号、不做统计、不把浏览记录发出去。&lt;/li&gt;
+  &lt;li&gt;不会自己下载新版本。检查更新只查版本号，下载和安装仍然你自己动手。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2&gt;三种结果，页面都会说清楚&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class=&quot;k&quot;&gt;没允许联网&lt;/span&gt;：按钮照样能点，但会提示回顶部放行，不会假装在取。&lt;/li&gt;
+  &lt;li&gt;&lt;span class=&quot;k&quot;&gt;网络失败&lt;/span&gt;：断网、接口挂了、超时，都会显示「没取到」，不编一个旧价格糊弄。&lt;/li&gt;
+  &lt;li&gt;&lt;span class=&quot;k&quot;&gt;取到了&lt;/span&gt;：显示价格、单位和两个接口各自的时间戳，你自己判断新旧。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;details&gt;
+  &lt;summary&gt;展开看这个按钮的代码&lt;/summary&gt;
+  &lt;pre&gt;&lt;code&gt;// 优先用 App 代取：页面没有网络句柄也能用，不受跨源限制
+window.LocalNet.fetchJson(&#x27;https://api.gold-api.com/price/XAU&#x27;, &#x27;onGold&#x27;);
+
+window.onGold = function (json) {
+  // 取到了：{ name, price, symbol, updatedAt, ... }
+  // 被挡了：{ error: &#x27;NET_DISABLED&#x27; }
+};
+
+// 降级：页面自己 fetch（需要 https 来源，且接口允许跨源）
+fetch(&#x27;https://api.gold-api.com/price/XAU&#x27;, { cache: &#x27;no-store&#x27; })
+  .then(function (r) {
+    if (!r.ok) throw new Error(&#x27;HTTP &#x27; + r.status);
+    return r.json();
+  })
+  .then(function (json) { /* 渲染 */ })
+  .catch(function () { /* 显示「没取到」 */ });&lt;/code&gt;&lt;/pre&gt;
+&lt;/details&gt;
+
+&lt;p class=&quot;fallback&quot;&gt;这一页本身没有任何外部资源（不引 CDN、不引图片、不引字体），断网时也完整可读——这一条比上面那个按钮更值得学。&lt;/p&gt;
+
+&lt;div class=&quot;foot&quot;&gt;
+  &lt;a href=&quot;reader.html&quot; target=&quot;_parent&quot;&gt;回到总目录&lt;/a&gt;
+  &lt;a href=&quot;reader.html?n=排错清单&quot; target=&quot;_parent&quot;&gt;上一篇：遇到问题&lt;/a&gt;
+  &lt;a href=&quot;reader.html?n=使用守则&quot; target=&quot;_parent&quot;&gt;下一篇：怎么用&lt;/a&gt;
+&lt;/div&gt;
+
+&lt;/main&gt;
+&lt;script&gt;
+(function () {
+  var GOLD = &#x27;https://api.gold-api.com/price/XAU&#x27;;
+  var FX = &#x27;https://open.er-api.com/v6/latest/USD&#x27;;
+  var OZ_GRAM = 31.1034768;
+  var seq = 0;
+
+  function $(id) { return document.getElementById(id); }
+
+  function paint(node, state, title, desc, meta) {
+    node.setAttribute(&#x27;data-state&#x27;, state);
+    var html = &#x27;&lt;p class=&quot;out-t&quot;&gt;&#x27; + title + &#x27;&lt;/p&gt;&#x27;;
+    if (desc) html += &#x27;&lt;p class=&quot;out-d&quot;&gt;&#x27; + desc + &#x27;&lt;/p&gt;&#x27;;
+    if (meta) html += &#x27;&lt;p class=&quot;out-meta&quot;&gt;&#x27; + meta + &#x27;&lt;/p&gt;&#x27;;
+    node.innerHTML = html;
+  }
+
+  // 同一套 API：有 App 代取就走代取，没有就自己 fetch
+  function ask(url) {
+    if (window.LocalNet &amp;&amp; typeof window.LocalNet.fetchJson === &#x27;function&#x27;) {
+      return new Promise(function (resolve) {
+        var name = &#x27;__ln&#x27; + (++seq);
+        var done = false;
+        window[name] = function (v) {
+          if (done) return;
+          done = true;
+          try { delete window[name]; } catch (e) { window[name] = undefined; }
+          resolve(v &amp;&amp; v.error ? { __error: v.error } : v);
+        };
+        try {
+          window.LocalNet.fetchJson(url, name);
+        } catch (e) {
+          resolve({ __error: &#x27;BRIDGE&#x27; });
+        }
+        setTimeout(function () {
+          if (!done) { done = true; resolve({ __error: &#x27;TIMEOUT&#x27; }); }
+        }, 15000);
+      });
+    }
+    return fetch(url, { cache: &#x27;no-store&#x27; }).then(function (r) {
+      if (!r.ok) throw new Error(&#x27;HTTP &#x27; + r.status);
+      return r.json();
+    });
+  }
+
+  function fail(e) {
+    var code = e &amp;&amp; e.__error ? e.__error : &#x27;&#x27;;
+    if (code === &#x27;NET_DISABLED&#x27;) {
+      return [&#x27;disabled&#x27;, &#x27;这一页还没允许联网&#x27;,
+        &#x27;回阅读页顶部点一下「点一下允许」，再去设置里确认总开关开着。&#x27;];
+    }
+    return [&#x27;fail&#x27;, &#x27;没取到&#x27;, &#x27;可能是断网、接口挂了，或者这次请求超时。过一会儿再点一次。&#x27;];
+  }
+
+  function fmtTime(iso) {
+    if (!iso) return &#x27;&#x27;;
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    return d.toLocaleString(&#x27;zh-CN&#x27;, { hour12: false });
+  }
+
+  $(&#x27;goldBtn&#x27;).addEventListener(&#x27;click&#x27;, function () {
+    var btn = $(&#x27;goldBtn&#x27;), out = $(&#x27;goldOut&#x27;);
+    btn.disabled = true;
+    paint(out, &#x27;loading&#x27;, &#x27;正在取…&#x27;, &#x27;请求已经发出，最多等十来秒。&#x27;);
+    ask(GOLD).then(function (gold) {
+      if (gold.__error) {
+        var f = fail(gold);
+        paint(out, f[0], f[1], f[2]);
+        return null;
+      }
+      return ask(FX).then(function (fx) {
+        if (fx.__error) {
+          paint(out, &#x27;partial&#x27;, &#x27;只取到美元价&#x27;,
+            &#x27;汇率没取到，所以不折算人民币——不拿旧汇率拼一个数出来。&#x27;,
+            &#x27;金价 $&#x27; + Number(gold.price).toFixed(2) + &#x27; / 盎司 · 更新于 &#x27; + fmtTime(gold.updatedAt));
+          return;
+        }
+        var cny = Number(gold.price) * Number(fx.rates.CNY) / OZ_GRAM;
+        var html = &#x27;&lt;p class=&quot;out-t&quot;&gt;取到了&lt;/p&gt;&#x27;
+          + &#x27;&lt;span class=&quot;price&quot;&gt;&lt;span class=&quot;num&quot;&gt;¥&#x27; + cny.toFixed(2) + &#x27;&lt;/span&gt;&lt;span class=&quot;unit&quot;&gt;人民币/克（折算）&lt;/span&gt;&lt;/span&gt;&#x27;
+          + &#x27;&lt;span class=&quot;price sub&quot;&gt;&lt;span class=&quot;num&quot;&gt;$&#x27; + Number(gold.price).toFixed(2) + &#x27;&lt;/span&gt;&lt;span class=&quot;unit&quot;&gt;美元/盎司（原始）&lt;/span&gt;&lt;/span&gt;&#x27;
+          + &#x27;&lt;p class=&quot;out-meta&quot;&gt;金价时间 &#x27; + fmtTime(gold.updatedAt)
+          + &#x27; · 汇率 &#x27; + fx.rates.CNY + &#x27;（&#x27; + (fx.time_last_update_utc || fx.date || &#x27;&#x27;) + &#x27;）&#x27;
+          + &#x27; · 按 1 盎司 = 31.1035 克折算，不含手续费&lt;/p&gt;&#x27;;
+        out.setAttribute(&#x27;data-state&#x27;, &#x27;ok&#x27;);
+        out.innerHTML = html;
+      });
+    }).catch(function () {
+      var f = fail(null);
+      paint(out, f[0], f[1], f[2]);
+    }).then(function () {
+      btn.disabled = false;
+    });
+  });
+
+  $(&#x27;timeBtn&#x27;).addEventListener(&#x27;click&#x27;, function () {
+    var parts = new Intl.DateTimeFormat(&#x27;zh-CN&#x27;, {
+      timeZone: &#x27;Asia/Shanghai&#x27;, hour12: false,
+      year: &#x27;numeric&#x27;, month: &#x27;2-digit&#x27;, day: &#x27;2-digit&#x27;,
+      hour: &#x27;2-digit&#x27;, minute: &#x27;2-digit&#x27;, second: &#x27;2-digit&#x27;
+    }).formatToParts(new Date());
+    var m = {};
+    parts.forEach(function (p) { m[p.type] = p.value; });
+    paint($(&#x27;timeOut&#x27;), &#x27;ok&#x27;,
+      m.hour + &#x27;:&#x27; + m.minute + &#x27;:&#x27; + m.second,
+      &#x27;北京时间 · &#x27; + m.year + &#x27;-&#x27; + m.month + &#x27;-&#x27; + m.day,
+      &#x27;读的是这台手机的时钟；时间不对，去系统设置里校时。&#x27;);
+  });
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe>
+  </div>
+
+</div>
+
+<script data-lwb-netbar-fix>
+/* net-demo 顶部联网开关：点一下切换允许/禁止 */
+(function(){
+  var bar=document.querySelector('.netbar'); if(!bar)return;
+  var label=bar.querySelector('span:last-child');
+  var dot=bar.querySelector('.dot');
+  var allowed=true;
+  function paint(){
+    label.textContent=allowed?'此页允许联网 · 点一下禁止':'此页未允许联网 · 点一下允许';
+    bar.setAttribute('aria-pressed',allowed?'true':'false');
+    if(dot)dot.style.background=allowed?'var(--accent)':'var(--muted)';
+  }
+  bar.addEventListener('click',function(){allowed=!allowed;paint();});
+  paint();
+})();
+</script>
+</body>
+</html>

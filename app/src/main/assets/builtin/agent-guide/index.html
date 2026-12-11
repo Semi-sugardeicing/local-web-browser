@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>网页交接文档 · 给做网页的 AI</title>
+<style>
+  :root { color-scheme:dark; --bg:#0F1013; --card:#191B1F; --chip:#23262B; --ink:#EDEEF0; --muted:#9AA1AC; --line:#2A2D33; --accent:#FF6A3D; --ok:#5FD38B; }
+  @media (prefers-color-scheme:light){ :root{ color-scheme:light; --bg:#F1F2F4; --card:#FFF; --chip:#EDEDF1; --ink:#17181C; --muted:#5C6270; --line:#DFDFE2; --accent:#F0562A; --ok:#1E8A4C; } }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; padding:16px 14px 44px; background:var(--bg); color:var(--ink); font-size:15px; line-height:1.6;
+         font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif; }
+  h1 { margin:0 0 8px; font-size:20px; }
+  .lead { margin:0 0 12px; color:var(--muted); font-size:13.5px; line-height:1.65; }
+  .must { background:var(--card); border:1px solid var(--accent); border-radius:12px; padding:12px 14px; margin:0 0 14px; }
+  .must .tag { display:inline-block; background:var(--accent); color:#180C05; font-size:11px; font-weight:800; border-radius:999px; padding:2px 9px; margin-bottom:8px; }
+  .must .t { font-size:15px; font-weight:700; margin-bottom:4px; }
+  .must .d { color:var(--muted); font-size:12.5px; margin-bottom:10px; }
+  button { font-family:inherit; font-size:14px; font-weight:700; border:0; border-radius:11px; padding:12px 14px; cursor:pointer; min-height:46px; }
+  .copy { width:100%; background:var(--accent); color:#180C05; }
+  .done { background:var(--ok); color:#06170D; }
+  button:active { opacity:.8; }
+  .hint { margin:8px 0 14px; color:var(--muted); font-size:12.5px; }
+  h2 { font-size:15px; margin:18px 0 8px; }
+  .cat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:4px 12px; }
+  .it { padding:11px 0; border-bottom:1px solid var(--line); }
+  .it:last-child { border-bottom:0; }
+  .it .n { font-weight:700; font-size:14px; }
+  .it .s { color:var(--muted); font-size:12px; margin:2px 0 8px; }
+  .it button { background:var(--chip); color:var(--ink); border:1px solid var(--line); padding:9px 13px; min-height:40px; }
+  pre { display:none; }
+</style>
+</head>
+<body>
+<h1>网页交接文档 · 给做网页的 AI</h1>
+<p class="lead">
+  用法：① 先把下面「必读总纲」整段复制给做网页的 agent；② 它会先问你还缺哪份细则，你按目录复制对应编号给它；③ 它照着写完，你手动把成品 HTML 导入 App。
+</p>
+
+<div class="must">
+  <span class="tag">必读 · 第一步必选</span>
+  <div class="t">必读总纲（先复制给 agent）</div>
+  <div class="d">必选。里面写死了 agent 的规矩：动手前必须先问用户、按目录索取细则，不许自己猜着做。</div>
+  <button class="copy" id="copyBase" type="button">一键复制必读总纲</button>
+</div>
+
+<h2>细则目录（agent 报编号，你复制对应那份）</h2>
+<div class="cat" id="cat"></div>
+<p class="hint" id="hint">复制失败时，可打开下方原文长按全选手动复制。</p>
+<pre id="debug"></pre>
+
+<script>
+(function () {
+  var NL = String.fromCharCode(10);
+  function J(a) { return a.join(NL); }
+
+  var BASE = J([
+'#APP-WEB-BRIEF / 必读总纲(先复制给AI,必选)',
+'角色:你只做【单个自包含HTML网页】,不做APK;用户手动把成品导入。',
+'铁律[必守,违反即返工]:',
+'1. 动手前必须先问用户,禁止自行假设直接做;用户没确认的别做。',
+'2. 需要细则时,从下方目录报编号向用户索取,如"请给我03联网取数";用户会复制对应片段给你。没给就别猜,先问。',
+'3. 禁止:CDN/外链图片字体/file://与content://直读/http://;拿不到数据如实显示,不编数字。',
+'4. 交付:1个.html,内联CSS/JS,断网可完整显示。',
+'目录(可向用户索取,报编号;agent不可自己决定跳过):',
+'01 运行环境与视口',
+'02 颜色主题圆角字体',
+'03 联网取数 fetchJson',
+'04 联网权限(自动/手动)',
+'05 错误码与限额',
+'06 跳页面形式',
+'07 能给/不能给',
+'08 一次跑通checklist',
+'流程:先读本纲→问用户要哪几份→按给的写→用08自查→再交付。'
+  ]);
+
+  var DOCS = {
+'01': J([
+'01 运行环境与视口',
+'- WebView加载,页面域名 https://localassets.local/',
+'- 导入的单文件打开于 https://localassets.local/imported/<文件名>',
+'- 必须 <meta name="viewport" content="width=device-width,initial-scale=1">',
+'- 响应式,别写死px宽;触摸目标>=44px;中文排版',
+'- DOM Storage可用;断网也要完整显示'
+  ]),
+'02': J([
+'02 颜色/主题/圆角/字体(照抄,与App一致)',
+'暗: bg#0F1013 card#191B1F card2#23262B ink#EDEEF0 title#F2F3F5 muted#9AA1AC line#2A2D33 accent#FF6A3D',
+'亮: bg#F1F2F4 card#FFF card2#EDEEF1 ink#17181C title#111216 muted#5C6270 line#DFDFE2 accent#F0562A',
+'圆角: 大14 中9 胶囊999',
+'字体: -apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif',
+'跟随系统: prefers-color-scheme 两套都要'
+  ]),
+'03': J([
+'03 联网取数 window.LocalNet.fetchJson(url,cbName)',
+'铁律:页面直接fetch/XHR外网=403,一个字节都发不出;必须走此桥。',
+'- url须https://开头,否则NOT_HTTPS',
+'- cbName合法JS标识符(字母/_/$开头,仅字母数字_$,≤64)',
+'- 先挂 window[cbName]=function(data){};data是已解析JSON,不用JSON.parse',
+'- 成功data=接口JSON;失败data={error:"码",...};回调在主线程',
+'- 例:window.onPrice=function(d){d.error?err(d.error):show(d.price)};LocalNet.fetchJson("https://api.gold-api.com/price/XAU","onPrice")',
+'- 并发:每次唯一cbName,回调后delete window[cbName]'
+  ]),
+'04': J([
+'04 联网权限 window.LocalNet.requestNetPermission(cbName)',
+'默认两层开关都关,都开才真的出网:',
+'- 总开关:用户 设置→网页→允许网页联网',
+'- 本站开关:阅读页顶部状态条点开;导入的单文件归"imported"这一站',
+'fetchJson返回NET_DISABLED时调本接口:',
+'- cbName同上,先挂 window[cbName]=function(r){}',
+'- r={granted:true|false}',
+'- 同意(自动):App自动开两层开关,回调true→页面自动重查刚才的请求',
+'- 拒绝(手动):不写任何开关,回调false;下次点查询再弹;用户也可自己去设置/状态条开',
+'- window.__netAllowed 布尔=本页当前是否已联网',
+'查询只在用户点击时发生,App不会在后台自行联网'
+  ]),
+'05': J([
+'05 错误码(data.error)与硬限额',
+'NET_DISABLED 开关没开→调04拉权限窗',
+'NOT_HTTPS url非https开头',
+'BAD_REQUEST 地址或回调名非法,或非本地页',
+'TIMEOUT 超10秒',
+'TOO_LARGE 响应>512KB',
+'HTTP_ERROR 非200,data.status=状态码',
+'NETWORK_ERROR 连不上/读失败',
+'BAD_JSON 返回非JSON,data.body=原文前300字',
+'BUSY 队列满(2并发+8排队),稍后重试',
+'硬限:10秒 / 512KB / 仅https'
+  ]),
+'06': J([
+'06 跳页面形式',
+'无专用JS跳页桥,跳页=标准<a href>',
+'- 同源 https://localassets.local/... 在App内打开(推荐),相对路径如 <a href="./x.html">',
+'- 指向外部http(s)的链接→交给系统浏览器',
+'- 别用JS桥跳页',
+'外部唤起(非页面JS,给桌面快捷方式): localweb://open?path=...&name=...',
+'路径规则:内置 asset/builtin/<目录>/index.html;站点 site/<id>/<路径>;单文件 imported/<文件名>'
+  ]),
+'07': J([
+'07 能给 / 不能给(权限边界)',
+'能给: https的JSON GET(走03桥) / 同源相对链接跳转 / DOM Storage / 跟随系统亮暗',
+'不能给: 直连fetch-XHR(403) / file://与content://直读(已禁) / http://(仅https) / >512KB / >10秒 / 后台自行联网 / 第三方CDN与外链图片字体 / 专用JS跳页API(不存在)',
+'拿不到数据如实显示失败,不编旧数据或假数字'
+  ]),
+'08': J([
+'08 一次跑通checklist(交付前逐条自查)',
+'[ ] 单个自包含.html,无CDN/外链图片字体',
+'[ ] viewport meta + 响应式 + 触摸>=44px + 中文排版',
+'[ ] 亮暗两套色(照02)',
+'[ ] 联网全走fetchJson,先挂window[cbName](03)',
+'[ ] 每次唯一回调名,回调后清理(03)',
+'[ ] NET_DISABLED→requestNetPermission→granted时自动重查(04)',
+'[ ] 失败如实显示,不编数据',
+'[ ] 交付前先问用户确认,别自行开工(总纲铁律1)'
+  ])
+  };
+
+  var CAT = [
+['01','运行环境与视口','域名/viewport/响应式/触摸目标'],
+['02','颜色主题圆角字体','暗亮两套色值,照抄即可'],
+['03','联网取数 fetchJson','怎么查询、回调怎么写、金价例子'],
+['04','联网权限','自动授权与手动授权、两层开关'],
+['05','错误码与限额','9 个错误码、10秒/512KB/https'],
+['06','跳页面形式','同源内开、外链交系统浏览器'],
+['07','能给/不能给','权限边界,哪些做不到'],
+['08','一次跑通checklist','交付前逐条自查']
+  ];
+
+  var cat = document.getElementById('cat');
+  CAT.forEach(function (row) {
+    var d = document.createElement('div');
+    d.className = 'it';
+    var n = document.createElement('div');
+    n.className = 'n';
+    n.textContent = row[0] + ' · ' + row[1];
+    var s = document.createElement('div');
+    s.className = 's';
+    s.textContent = row[2];
+    var b = document.createElement('button');
+    b.textContent = '复制 ' + row[0];
+    b.setAttribute('data-k', row[0]);
+    d.appendChild(n); d.appendChild(s); d.appendChild(b);
+    cat.appendChild(d);
+  });
+
+  var hint = document.getElementById('hint');
+  document.getElementById('debug').textContent = BASE + NL + '=====' + NL +
+    Object.keys(DOCS).map(function (k) { return DOCS[k]; }).join(NL);
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function runCopy(text, btn, label) {
+    function show(ok) {
+      if (ok) {
+        btn.textContent = label + ' · 已复制 ✓';
+        btn.classList.add('done');
+        hint.textContent = '已复制到剪贴板，直接粘贴给 agent 即可。';
+      } else {
+        btn.textContent = label + ' · 复制失败';
+        hint.textContent = '剪贴板被拒，请展开页面底部原文长按全选。';
+      }
+      console.log('AGENTGUIDE copy ' + (ok ? 'ok' : 'fail') + ' ' + label);
+      setTimeout(function () { btn.textContent = label; btn.classList.remove('done'); }, 3500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { show(true); })
+        .catch(function () { show(fallbackCopy(text)); });
+    } else {
+      show(fallbackCopy(text));
+    }
+  }
+
+  var baseBtn = document.getElementById('copyBase');
+  var baseLabel = baseBtn.textContent;
+  baseBtn.addEventListener('click', function () { runCopy(BASE, baseBtn, baseLabel); });
+
+  Array.prototype.forEach.call(cat.querySelectorAll('button'), function (b) {
+    var k = b.getAttribute('data-k');
+    var label = b.textContent;
+    b.addEventListener('click', function () { runCopy(DOCS[k], b, label); });
+  });
+})();
+</script>
+</body>
+</html>
