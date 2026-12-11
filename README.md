@@ -1,40 +1,49 @@
+<div align="center">
+
+<img src="assets/app-icon.png" alt="本地网页浏览器图标" width="110">
+
 # 本地网页浏览器
 
-一个只读本地文件的安卓网页浏览器。把手机里的网页文件夹导入进来，离线也能翻，页面之间的跳转、图片、子文件夹都照旧可用。
+**把网页文件夹导进手机，断网也能照样翻。**
 
-- 默认不联网：申请了 `INTERNET` 权限，但默认一个外部请求都不发——总开关默认关，具体页面还要你单独允许。
-- 联网只干两件事：「检查更新」读一次 GitHub 的公开版本号；你在某一页点开允许后，那一页的请求才真的出网。
-- 只读本地：导入时把文件复制进应用私有目录，原文件删了也不影响。
-- 不搜索、不上传、无账号。
+默认不联网 · 导入即离线 · 逐页授权联网 · 无账号无上传 · MIT 开源
 
-最低系统：Android 14（API 34）。包名 `com.sugardeicing.localserver`。
+[下载 1.0 安装包（APK）](releases/local-web-browser-1.0-release.apk) · [使用说明](app/src/main/assets/builtin/guide/index.html) · [许可证](LICENSE)
+
+</div>
+
+## 它是什么
+
+一个只读本地文件的安卓网页浏览器。把手机里现成的网页文件（一整个文件夹，或者单个 `.html`）导入进来，之后不用联网、不用装插件，就能像浏览普通网站那样在页面之间跳转——相对路径、图片、子文件夹都照旧可用。原文件删了也不影响，导入时已经复制进 App 自己的私有目录。
+
+最低系统：**Android 14（API 34）**，包名 `com.sugardeicing.localserver`。
+
+## 截图
+
+| 首页（两级分组） | 添加文件 | 设置 |
+|---|---|---|
+| ![首页](docs/screenshot-1-list.jpg) | ![添加文件](docs/screenshot-2-add.jpg) | ![设置](docs/screenshot-3-settings.jpg) |
 
 ## 功能
 
-- 首页列出已导入的站点与单独导入的文件，点进去直接看
-- 首页是两级的：一级按分组摆成卡片（自己导入 / 自定义分组 / 示例 / 未分组），点卡片进组；返回键回卡片页
-- 首页顶部能搜所有条目（名字加内置页的别名，输入「教程」「说明书」也能命中）
-- 长按条目可以「放到桌面」，做一个指向这一页的桌面图标：图标可以用一个字 + 底色，也能从相册里挑一张图（居中裁方、存进 App 私有目录）
-- 支持整文件夹导入（保留目录层级与子文件夹）
-- 内置六篇：五篇说明书（使用说明、导入守则、使用守则、常见问题、排错清单）+ 一个联网示例
-- 设置里「获取更新」：显示当前版本、一键复制仓库地址；点「检查更新」会读 GitHub 的 `releases/latest` 拿最新 tag，连不上就照实说「查不到（网络问题）」
-- 深色 / 浅色 / 跟随系统三种主题
-- 网页默认锁死缩放，可在设置里放开
-- 环境自检：启动时可查 8 项运行环境
-- 日志：最近 1000 条，超过 512 KB 自动截断，可导出
+- 首页两级：按分组摆成卡片（自己导入 / 自定义分组 / 示例 / 未分组），点卡片进组，返回键回卡片页
+- 顶部搜索所有条目，内置页别名也能命中（输入「教程」「说明书」就有结果）
+- 长按条目「放到桌面」：用一个字 + 底色，或从相册挑图做桌面图标
+- 整文件夹导入保留全部层级；也能只导入单个 `.html`
+- 内置六篇：使用说明 / 导入守则 / 使用守则 / 常见问题 / 排错清单 / 联网示例
+- 深色 · 浅色 · 跟随系统三种主题；网页缩放可放开
+- 环境自检 8 项；日志最近 1000 条、超 512 KB 自动截断，可导出
 
-## 联网
+## 隐私：默认不联网
 
-页面默认不能联网，开关分两层，都在你手上：
+申请了 `INTERNET` 权限，但默认一个外部请求都不发。联网开关分两层，都在你手上：
 
-- 设置 → 网页 → 「允许网页联网」：总开关，默认关
-- 阅读页顶部那条细状态条：「此页未允许联网 · 点此允许」。点一下只放开当前这一页（内置页按目录、导入站点按站点、单独导入的文件统一算一类）
+1. 设置 → 网页 →「允许网页联网」：总开关，默认关
+2. 阅读页顶部细状态条：「此页未允许联网 · 点此允许」：只放开当前这一页
 
-两个都开，页面的请求才真的出网；否则 WebView 里发往外网的请求会被拦成 403，一个字节都不出去。
+两个都开，页面请求才真的出网，否则 WebView 里发往外网的请求会被拦成 403。联网只干两件事：检查更新时读一次 GitHub 公开版本号；你在某一页点开允许后，那一页的请求才出网。**没有账号，不上传任何本地文件，不统计，无广告无第三方 SDK。**
 
-页面拿到的自身地址是 `https://localassets.local/`，请求由 App 从本地文件读出来交给 WebView。所以页面里的相对路径、`fetch` 写起来和普通站点一样，不用再绕 `file://`。
-
-给页面用的取数接口（自己不依赖 CORS）：
+页面拿到的自身地址是 `https://localassets.local/`，请求由 App 从本地文件读出交给 WebView，所以相对路径和 `fetch` 写起来跟普通站点一样。给页面用的取数接口：
 
 ```js
 window.LocalNet.fetchJson("https://example.com/api.json", "onData");
@@ -43,30 +52,34 @@ function onData(data) {
 }
 ```
 
-只认 https，10 秒超时，响应上限 512 KB。错误码：`NET_DISABLED`（本页未允许联网）、`NOT_HTTPS`、`BAD_REQUEST`、`TIMEOUT`、`TOO_LARGE`、`HTTP_ERROR`（带 `status`）、`NETWORK_ERROR`、`BAD_JSON`（带 `body`）。
+只认 https，10 秒超时，响应上限 512 KB。错误码：`NET_DISABLED`、`NOT_HTTPS`、`BAD_REQUEST`、`TIMEOUT`、`TOO_LARGE`、`HTTP_ERROR`（带 `status`）、`NETWORK_ERROR`、`BAD_JSON`（带 `body`）。
+
+## 下载与安装
+
+直接下载 [1.0 release APK](releases/local-web-browser-1.0-release.apk) 传到手机安装即可（Android 14+）。签名沿用历史发布签名，可与旧版/调试版共存。
 
 ## 编译
 
-需要 JDK 17 与 Android SDK 35。
+需要 JDK 17 与 Android SDK 35：
 
 ```
 gradle assembleRelease
 ```
 
-产物在 `app/build/outputs/apk/release/`。
-
-签名信息不写进仓库：在根目录 `local.properties`（已被 `.gitignore` 忽略）里填
-`RELEASE_STORE_FILE` / `RELEASE_STORE_PASSWORD` / `RELEASE_KEY_ALIAS` / `RELEASE_KEY_PASSWORD`，
-或用同名环境变量。没有配置密钥时 release 会退回调试签名，仅供本机测试，**不可用于发布**。
+产物在 `app/build/outputs/apk/release/`。签名信息不写进仓库：在根目录 `local.properties`（已被 `.gitignore` 忽略）里填 `RELEASE_STORE_FILE` / `RELEASE_STORE_PASSWORD` / `RELEASE_KEY_ALIAS` / `RELEASE_KEY_PASSWORD`，或用同名环境变量。没配密钥时 release 会退回调试签名，仅供本机测试，**不可用于发布**。
 
 ## 目录
 
 ```
 app/src/main/java/com/sugardeicing/localserver/   源码
-app/src/main/assets/builtin/                      内置页面六篇（guide / rules-import / rules-use / faq / troubleshoot / net-demo）
-app/src/main/res/                                  布局、颜色、图标
+app/src/main/assets/builtin/                      内置页面六篇
+app/src/main/res/                                 布局、颜色、图标
+design/                                           界面设计稿（HTML）
+docs/                                             文档与截图
+releases/                                         安装包
+assets/                                           展示用图标
 ```
 
 ## 许可
 
-MIT，见 LICENSE。
+MIT，见 [LICENSE](LICENSE)。
